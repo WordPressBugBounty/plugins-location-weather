@@ -19,18 +19,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Provides common functionality for rendering saved templates
  * across different page builders.
  *
- * @since 3.2.0
+ * @since 3.1.0
  */
 trait Base_Page_Builder {
 
 	/**
 	 * Get saved templates list.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return array Template ID => Title pairs
 	 */
-	protected function get_saved_templates_list() {
+	public function get_saved_templates_list() {
 		$templates = array(
 			'0' => esc_html__( '- Select Template -', 'location-weather' ),
 		);
@@ -57,13 +57,13 @@ trait Base_Page_Builder {
 	/**
 	 * Render saved template content.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param int  $template_id Template post ID.
 	 * @param bool $is_editor   Whether rendering in page builder editor.
 	 * @return string Rendered content or error message.
 	 */
-	protected function render_template( $template_id, $is_editor = false ) {
+	public function render_template( $template_id, $is_editor = false ) {
 		if ( empty( $template_id ) || 0 === $template_id ) {
 			return $this->error_message( esc_html__( 'Please select a saved template', 'location-weather' ) );
 		}
@@ -83,7 +83,7 @@ trait Base_Page_Builder {
 	/**
 	 * Enqueue CSS for page builder editor.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param int $template_id Template post ID.
 	 * @return void
@@ -126,7 +126,7 @@ trait Base_Page_Builder {
 	/**
 	 * Generate error message HTML.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param string $message Error message.
 	 * @return string Error HTML.

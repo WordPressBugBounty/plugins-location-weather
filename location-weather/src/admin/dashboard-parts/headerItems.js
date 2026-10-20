@@ -1,7 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import Drawer from '@mui/material/Drawer';
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import {
+	AboutUsIcon,
 	Arrow,
 	ArrowRight,
 	Blog,
@@ -23,6 +24,7 @@ import {
 	WhatsNew,
 } from '../icons';
 import useChangelogData from '../hooks/useChangelogData';
+import { dismissGreenNotice } from '../functions';
 
 const GreenCheckIcon = () => (
 	<img
@@ -63,7 +65,7 @@ const GetHelpItems = [
 		title: __( 'Video Tutorials', 'location-weather' ),
 		Icon: Video,
 
-		link: 'https://www.youtube.com/watch?v=lio26LDl5Sc&list=PLoUb-7uG-5jP_5pNrdBCKxgPrCp_rS89G',
+		link: 'https://www.youtube.com/watch?v=vLdIHhP4v-I&list=PLoUb-7uG-5jP_5pNrdBCKxgPrCp_rS89G&index=2',
 	},
 	{
 		title: __( "What's New", 'location-weather' ),
@@ -83,35 +85,85 @@ const GetHelpItems = [
 
 		link: 'https://community.shapedplugin.com/portal/space/locationweather/home',
 	},
+	{
+		title: __( 'About Us', 'location-weather' ),
+		Icon: AboutUsIcon,
+		link: '#about_us',
+	},
 ];
 
-const HeaderItems = () => {
+const HeaderItems = ( {
+	menuItems = [],
+	currentPage = '',
+	setPageAndHash = () => {},
+} ) => {
 	const [ showSidebar, setShowSidebar ] = useState( false );
+	const [ showGreenNotice, setShowGreenNotice ] = useState(
+		! splw_admin_settings_localize?.green_notice_dismissed
+	);
+	const [ activeItemPosition, setActiveItemPosition ] = useState( {
+		left: 0,
+		width: 0,
+	} );
+	const navRef = useRef();
+	const itemsRef = useRef( {} );
+
+	// Hide the notice and persist the dismissal server-side.
+	const handleGreenNoticeDismiss = () => {
+		setShowGreenNotice( false );
+		dismissGreenNotice();
+	};
 
 	const toggleDrawer = ( newOpen ) => () => {
 		setShowSidebar( newOpen );
 	};
 	const changelog = useChangelogData( showSidebar );
 
+	// Update sliding indicator position when current page changes.
+	useEffect( () => {
+		if ( itemsRef.current[ currentPage ] ) {
+			const item = itemsRef.current[ currentPage ];
+			const nav = navRef.current;
+			if ( item && nav ) {
+				const navRect = nav.getBoundingClientRect();
+				const itemRect = item.getBoundingClientRect();
+				setActiveItemPosition( {
+					left: itemRect.left - navRect.left,
+					width: itemRect.width,
+				} );
+			}
+		}
+	}, [ currentPage ] );
+
 	return (
 		<>
-			<div className="splw-green-header-notice">
-				<div className="splw-green-header-notice-content">
-					<GreenCheckIcon />
-					<span className="splw-green-header-notice-text">
-						<strong>You're on Lite</strong> — unlock the full power at <strong>50% OFF. Lifetime Deal.</strong> Pay once, Use forever.
-					</span>
-					<a
-						className="splw-green-header-notice-link"
-						href="https://locationweather.io/pricing/?ref=1"
-						target="_blank"
-						rel="noopener noreferrer"
+			{ showGreenNotice && (
+				<div className="splw-green-header-notice">
+					<div className="splw-green-header-notice-content">
+						<GreenCheckIcon />
+						<span className="splw-green-header-notice-text">
+							<strong>You're on Lite</strong> — unlock the full power at <strong>50% OFF. Lifetime Deal.</strong> Pay once, Use forever.
+						</span>
+						<a
+							className="splw-green-header-notice-link"
+							href="https://locationweather.io/pricing/?ref=1"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{ __( 'Upgrade to Pro', 'location-weather' ) }
+							<ArrowRight />
+						</a>
+					</div>
+					<button
+						type="button"
+						className="splw-green-header-notice-dismiss"
+						aria-label={ __( 'Dismiss this notice', 'location-weather' ) }
+						onClick={ handleGreenNoticeDismiss }
 					>
-						{ __( 'Upgrade to Pro', 'location-weather' ) }
-						<ArrowRight />
-					</a>
+						<CloseIcon />
+					</button>
 				</div>
-			</div>
+			) }
 			<div className="spl-weather-admin-page-header">
 			<div className="spl-weather-block-setting-header-wrapper">
 				<div className="spl-weather-admin-page-header-left">
@@ -156,6 +208,46 @@ const HeaderItems = () => {
 						></div>
 					</Drawer>
 				</div>
+				{ /* Center: Navigation with sliding indicator */ }
+				<div className="spl-weather-admin-dashboard-nav" ref={ navRef }>
+					<span
+						className="splw-nav-sliding-indicator"
+						style={ {
+							left: `${ activeItemPosition.left }px`,
+							width: `${ activeItemPosition.width }px`,
+						} }
+					></span>
+					<ul>
+						{ menuItems?.map( ( item ) => (
+							<li
+								key={ item.value }
+								className={ item.value === 'lite_vs_pro'
+									? 'splw-nav-divider'
+									: '' }
+							>
+								<a
+									ref={ ( el ) =>
+										( itemsRef.current[ item.value ] = el )
+									}
+									href={ item.hash }
+									className={ `${ currentPage === item.value ? 'active' : '' } ${ item.icon ? 'splw-nav-item-with-icon' : '' }` }
+									onClick={ ( e ) => {
+										e.preventDefault();
+										setPageAndHash( item.value );
+									} }
+								>
+									{ item.icon }
+									{ item.label }
+									{ item.badge && (
+										<span className="splw-nav-badge">
+											{ __( 'NEW!', 'location-weather' ) }
+										</span>
+									) }
+								</a>
+							</li>
+						) ) }
+					</ul>
+				</div>
 				<button className="spl-weather-admin-page-header-right">
 					<GetHelp />
 					<span>{ __( 'Get Help', 'location-weather' ) }</span>
@@ -165,8 +257,14 @@ const HeaderItems = () => {
 								<a
 									key={ index }
 									href={ link }
-									target="_blank"
-									rel="noopener noreferrer"
+									target={ link.startsWith( '#' ) ? '' : '_blank' }
+									rel={ link.startsWith( '#' ) ? '' : 'noopener noreferrer' }
+									onClick={ ( e ) => {
+										if ( link.startsWith( '#' ) ) {
+											e.preventDefault();
+											setPageAndHash( link.replace( '#', '' ) );
+										}
+									} }
 								>
 									<Icon />
 									<span>{ title }</span>

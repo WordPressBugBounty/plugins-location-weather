@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Elementor widget for Location Weather saved templates.
  *
- * @since 3.2.0
+ * @since 3.1.0
  */
 class Elementor_Widget extends Widget_Base {
 
@@ -29,7 +29,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Get widget name.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return string Widget name.
 	 */
@@ -40,7 +40,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Get widget title.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return string Widget title.
 	 */
@@ -51,7 +51,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Get widget icon.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return string Widget icon.
 	 */
@@ -62,7 +62,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Get widget categories.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return array Widget categories.
 	 */
@@ -73,7 +73,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Enqueue scripts for editor preview.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return array Script handles.
 	 */
@@ -87,7 +87,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Enqueue styles for editor preview.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return array Style handles.
 	 */
@@ -102,7 +102,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Controls register.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */
@@ -142,7 +142,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Render widget output.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */
@@ -211,7 +211,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Enqueue CSS for Elementor editor.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param int    $template_id Template post ID.
 	 * @param string $content     Template content.
@@ -268,7 +268,7 @@ class Elementor_Widget extends Widget_Base {
 	/**
 	 * Get edit template and add new template buttons HTML.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return string Buttons HTML.
 	 */

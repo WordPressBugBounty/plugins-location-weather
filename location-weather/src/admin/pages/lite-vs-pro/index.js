@@ -476,107 +476,109 @@ const LiteVsPro = () => {
 			</div>
 
 
-				<div className="splw-testimonial">
-					<div className="splw-testimonial-header">
-						<div className="splw-testimonial-ratings">
-							<a
-							href='https://wordpress.org/support/plugin/location-weather/reviews/'
-							target='_blank'
-							className="splw-testimonial-rating-item">
-								<div className="splw-testimonial-rating-wordpress">
-									<div className="splw-wp-mark">
-										<WordPressIcon />
-									</div>
-										<div className="splw-wp-text">
-											<StarIcon />
-											<StarIcon />
-											<StarIcon />
-											<StarIcon />
-											<HalfStarIcon />
+					<div className="splw-testimonial">
+						<div className="splw-testimonial-header">
+							<div className="splw-testimonial-ratings">
+								<a
+								href='https://wordpress.org/support/plugin/location-weather/reviews/'
+								target='_blank'
+								className="splw-testimonial-rating-item"
+								title="Reviews on WordPress">
+									<div className="splw-testimonial-rating-wordpress">
+										<div className="splw-wp-mark">
+											<WordPressIcon />
 										</div>
-								</div>
-								<span className="splw-testimonial-rating-score">4.5</span>
-								<span className="splw-testimonial-review-count">100+ Reviews</span>
-							</a>
-							<a
-							href='https://www.trustpilot.com/review/shapedplugin.com'
-							target='_blank'
-							className="splw-testimonial-rating-item">
-								<div className="splw-testimonial-rating-trustpilot">
-									<div className="splw-trustpilot-mark">
-										<svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m10.5 15.252 4.563-1.164L16.969 20zM21 7.61h-8.031L10.5 0 8.031 7.61H0l6.5 4.717-2.469 7.61 6.5-4.717 4-2.893z" fill="#00b57a"/></svg>
+											<div className="splw-wp-text">
+												<StarIcon />
+												<StarIcon />
+												<StarIcon />
+												<StarIcon />
+												<HalfStarIcon />
+											</div>
 									</div>
-								</div>
-								<div className="splw-trustpilot-stars">
-									<StarIcon color='#fff' />
-									<StarIcon color='#fff' />
-									<StarIcon color='#fff' />
-									<StarIcon color='#fff' />
-									<StarIcon color='#fff' />
-								</div>
-								<span className="splw-testimonial-rating-score">4.9</span>
-								<span className="splw-testimonial-review-count">119+ Reviews</span>
-							</a>
+									<span className="splw-testimonial-rating-score">4.9/5</span>
+									<span className="splw-testimonial-review-count">100+ Reviews</span>
+								</a>
+								<a
+								href='https://www.trustpilot.com/review/shapedplugin.com'
+								target='_blank'
+								className="splw-testimonial-rating-item"
+								title="Reviews on Trustpilot">
+									<div className="splw-testimonial-rating-trustpilot">
+										<div className="splw-trustpilot-mark">
+											<svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m10.5 15.252 4.563-1.164L16.969 20zM21 7.61h-8.031L10.5 0 8.031 7.61H0l6.5 4.717-2.469 7.61 6.5-4.717 4-2.893z" fill="#00b57a"/></svg>
+										</div>
+									</div>
+									<div className="splw-trustpilot-stars">
+										<StarIcon color='#fff' />
+										<StarIcon color='#fff' />
+										<StarIcon color='#fff' />
+										<StarIcon color='#fff' />
+										<StarIcon color='#fff' />
+									</div>
+									<span className="splw-testimonial-rating-score">4.9/5</span>
+									<span className="splw-testimonial-review-count">119+ Reviews</span>
+								</a>
+							</div>
+							<h2 className="splw-testimonial-title">
+								{ __(
+									'Don\'t Just Take Our Word for It — See What Users Say!',
+									'location-weather'
+								) }
+							</h2>
 						</div>
-						<h2 className="splw-testimonial-title">
-							{ __(
-								'Don\'t Just Take Our Word for It — See What Users Say!',
-								'location-weather'
-							) }
-						</h2>
-					</div>
-					<div className="splw-testimonial-wrap">
-						{ testimonials?.map( ( item, index ) => (
-							<div className={ `splw-testimonial-card ${ item?.user === 'trustpilot' ? 'splw-testimonial-card-trustpilot' : '' }` } key={ index }>
-								<div className="splw-testimonial-card-header">
-									<div className="splw-testimonial-reviewer">
-										<div className="splw-testimonial-avatar">
-											{ item?.user === 'trustpilot' ? (
-												<div className="splw-testimonial-avatar-initials">
-													<span>{ item.name.slice( 0, 2 ).toUpperCase() }</span>
-												</div>
-											) : (
-												<img
-													src={ `${ splw_admin_settings_localize?.pluginUrl }${ item?.img }` }
-													alt={ item?.name }
-												/>
-											) }
-											<div className="splw-testimonial-source-badge">
+						<div className="splw-testimonial-wrap">
+							{ testimonials?.map( ( item, index ) => (
+								<div className={ `splw-testimonial-card ${ item?.user === 'trustpilot' ? 'splw-testimonial-card-trustpilot' : '' }` } key={ index }>
+									<div className="splw-testimonial-card-header">
+										<div className="splw-testimonial-reviewer">
+											<div className="splw-testimonial-avatar">
 												{ item?.user === 'trustpilot' ? (
-													<TrustpilotIcon />
+													<div className="splw-testimonial-avatar-initials">
+														<span>{ item.name.slice( 0, 2 ).toUpperCase() }</span>
+													</div>
 												) : (
-													<WordPressIcon />
+													<img
+														src={ `${ splw_admin_settings_localize?.pluginUrl }${ item?.img }` }
+														alt={ item?.name }
+													/>
 												) }
+												<div className="splw-testimonial-source-badge">
+													{ item?.user === 'trustpilot' ? (
+														<TrustpilotIcon />
+													) : (
+														<WordPressIcon />
+													) }
+												</div>
+											</div>
+											<div className="splw-testimonial-reviewer-info">
+												<h3>{ item.name }</h3>
+												<p>{ item.role }</p>
 											</div>
 										</div>
-										<div className="splw-testimonial-reviewer-info">
-											<h3>{ item.name }</h3>
-											<p>{ item.role }</p>
-										</div>
+									</div>
+									<div className="splw-testimonial-rating-stars">
+										{ item?.user === 'trustpilot' ? (
+											<div className="splw-testimonial-rating-trustpilot-stars">
+												<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
+												<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
+												<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
+												<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
+												<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
+											</div>
+										) : (
+											<span>★★★★★</span>
+										) }
+									</div>
+									<div className="splw-testimonial-card-content">
+										<p>{ item?.text }</p>
 									</div>
 								</div>
-								<div className="splw-testimonial-rating-stars">
-									{ item?.user === 'trustpilot' ? (
-										<div className="splw-testimonial-rating-trustpilot-stars">
-											<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
-											<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
-											<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
-											<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
-											<span className="splw-trustpilot-star-item"><StarIcon color='#fff' /></span>
-										</div>
-									) : (
-										<span>★★★★★</span>
-									) }
-								</div>
-								<div className="splw-testimonial-card-content">
-									<p>{ item?.text }</p>
-								</div>
-							</div>
-						) ) }
+							) ) }
+						</div>
 					</div>
-				</div>
-			</section>
-		);
-	};
+				</section>
+			);
+		};
 
-	export default LiteVsPro;
+		export default LiteVsPro;

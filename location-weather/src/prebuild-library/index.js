@@ -18,6 +18,13 @@ import { LocationWeatherLogo } from './icons';
 let modalRoot;
 
 export function ToolbarLibrary() {
+	// The premade pattern library REST routes require edit_others_posts, which
+	// Contributor (and below) lack. canAccessPatterns is set server-side to mirror
+	// that check, so bail before rendering the toolbar button for those roles.
+	if ( ! splWeatherBlockLocalize?.canAccessPatterns ) {
+		return null;
+	}
+
 	const renderButton = ( selector ) => {
 		// Avoid adding duplicate buttons.
 		if ( selector.querySelector( `.${ CSS_CLASSES.TOOLBAR_LIBRARY }` ) )

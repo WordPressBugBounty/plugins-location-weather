@@ -23,7 +23,7 @@ class Admin_Notices {
 	 */
 	public function __construct() {
 		add_action( 'admin_notices', array( $this, 'render_all_admin_notices' ) );
-		add_action( 'in_admin_header', array( $this, 'render_blocks_promo_modal' ) );
+		// add_action( 'in_admin_header', array( $this, 'render_blocks_promo_modal' ) );
 		add_action( 'wp_ajax_location-weather-never-show-review-notice', array( $this, 'dismiss_review_notice' ) );
 		add_action( 'wp_ajax_location_weather_dismiss_blocks_promo_notice', array( $this, 'dismiss_blocks_promo_notice' ) );
 		add_action( 'wp_ajax_location_weather_dismiss_blocks_promo_modal', array( $this, 'dismiss_blocks_promo_modal' ) );
@@ -36,7 +36,7 @@ class Admin_Notices {
 	 */
 	public function render_all_admin_notices() {
 		self::display_admin_notice();
-		$this->render_blocks_promo_notice();
+		// $this->render_blocks_promo_notice();
 	}
 
 	/**
@@ -63,7 +63,7 @@ class Admin_Notices {
 			return;
 		}
 
-		$block_editor_url = admin_url( 'post-new.php?post_type=spl_weather_template&splwblock_inserter' );
+		$block_editor_url = admin_url( 'post-new.php?post_type=page&splwblock_inserter' );
 		$nonce            = wp_create_nonce( 'splw_blocks_promo_notice' );
 		?>
 		<div class="notice splw-blocks-promo-notice" data-splw-nonce="<?php echo esc_attr( $nonce ); ?>">
@@ -237,7 +237,7 @@ class Admin_Notices {
 			return;
 		}
 
-		$notice_video = 'https://locationweather.io/wp-content/uploads/2026/05/Design-Visually.mp4';
+		$notice_video     = 'https://locationweather.io/wp-content/uploads/2026/05/Design-Visually.mp4';
 		$block_editor_url = admin_url( 'post-new.php?post_type=spl_weather_template&splwblock_inserter' );
 		$nonce            = wp_create_nonce( 'splw_blocks_promo_modal' );
 		?>

@@ -17,7 +17,7 @@ import {
 } from './saved-template-parts';
 
 const SavedTemplates = () => {
-	const tableCol = [ 'checkBox', 'title', 'shortcode', 'date', 'action' ];
+	const tableCol = [ 'checkBox', 'title', 'editor_type', 'shortcode', 'date', 'action' ];
 	const [ selectBulkValue, setSelectBulkValue ] = useState( '' );
 	const [ searchValue, setSearchValue ] = useState( '' );
 	const [ currentPage, setCurrentPage ] = useState( 1 );
@@ -25,68 +25,92 @@ const SavedTemplates = () => {
 	const [ checkId, setCheckId ] = useState( [] );
 	const [ shortcodeCopied, setShortcodeCopied ] = useState( '' );
 	const [ noPostText, setNoPostText ] = useState( false );
+	const [ classicShortcodeList, setClassicShortcodeList ] = useState( [] );
+	const [ loadingClassic, setLoadingClassic ] = useState( true );
 	const timeoutRef = useRef( null );
 
-	// Get total post count efficiently using REST API headers.
-	const [ totalPostCount, setTotalPostCount ] = useState( 0 );
-
-	useEffect( () => {
-		const fetchTotalCount = async () => {
-			try {
-				const params = new URLSearchParams( {
-					status: 'any',
-					per_page: 1,
-					search: searchValue,
-					_fields: 'id',
-				} );
-
-				const response = await fetch(
-					`/wp-json/wp/v2/spl_weather_template?${ params.toString() }`,
-					{
-						headers: {
-							'X-WP-Nonce': wpApiSettings?.nonce || '',
-						},
-					}
-				);
-
-				// Get total count from response headers (more efficient than fetching all records)
-				const total = parseInt(
-					response.headers.get( 'X-WP-Total' ) || '0',
-					10
-				);
-				setTotalPostCount( total );
-			} catch ( error ) {
-				console.error( 'Error fetching total count:', error );
-				setTotalPostCount( 0 );
-			}
-		};
-
-		fetchTotalCount();
-	}, [ searchValue ] );
-
-	const savedTemplateList = useSelect(
+	// Get Block Editor Templates list via REST API.
+	const blockTemplateList = useSelect(
 		( select ) =>
 			select( 'core' )?.getEntityRecords(
 				'postType',
 				'spl_weather_template',
 				{
 					status: 'any',
-					per_page: 10,
-					offset: searchValue ? 0 : ( currentPage - 1 ) * 10,
+					per_page: -1,
 					search: searchValue,
 					_fields: [ 'id', 'modified', 'title', 'status' ],
 				}
-			),
-		[ searchValue, currentPage ]
+			) || [],
+		[ searchValue ]
+	);
+
+	// Fetch Classic Shortcode Posts list via AJAX.
+	useEffect( () => {
+		const fetchClassicShortcodes = async () => {
+			setLoadingClassic( true );
+			try {
+				const response = await fetch( ajaxurl, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+					},
+					body: new URLSearchParams( {
+						action: 'splw_get_classic_shortcodes',
+						nonce: splw_admin_settings_localize?.nonce || '',
+						search: searchValue || '',
+					} ),
+				} );
+
+				const data = await response.json();
+				if ( data.success && data.data?.posts ) {
+					setClassicShortcodeList( data.data.posts );
+				} else {
+					setClassicShortcodeList( [] );
+				}
+			} catch ( error ) {
+				// console.error( 'Error fetching classic shortcodes:', error );
+				setClassicShortcodeList( [] );
+			} finally {
+				setLoadingClassic( false );
+			}
+		};
+
+		fetchClassicShortcodes();
+	}, [ searchValue ] );
+
+	// Combine and sort by modified date (newest first).
+	const allTemplates = useMemo(
+		() => [ ...blockTemplateList, ...classicShortcodeList ].sort( ( a, b ) => {
+			return new Date( b.modified ) - new Date( a.modified );
+		} ),
+		[ blockTemplateList, classicShortcodeList ]
+	);
+
+	// Total count for pagination.
+	const [ totalPostCount, setTotalPostCount ] = useState( 0 );
+
+	useEffect( () => {
+		setTotalPostCount( blockTemplateList.length + classicShortcodeList.length );
+	}, [ blockTemplateList, classicShortcodeList ] );
+
+	// Paginate combined list.
+	const savedTemplateList = useMemo(
+		() => allTemplates.slice(
+			searchValue ? 0 : ( currentPage - 1 ) * 10,
+			searchValue ? 10 : currentPage * 10
+		),
+		[ allTemplates, currentPage, searchValue ]
 	);
 
 	// Copy Shortcode Upon Clicking Short code.
-	const copyShortCodeHandler = useCallback( ( value ) => {
-		const updateValue = `[location_weather id="${ value }"]`;
+	const copyShortCodeHandler = useCallback( ( item ) => {
+		const isBlockTemplate = blockTemplateList?.some( ( bt ) => bt.id === item.id );
+		const updateValue = isBlockTemplate ? `[location_weather id="${ item.id }"]` : `[location-weather id="${ item.id }"]`;
 		const copied = copyText( updateValue );
 
 		if ( copied ) {
-			setShortcodeCopied( value );
+			setShortcodeCopied( item.id );
 		} else {
 			toastErrorMsg(
 				__( 'Failed to copy shortcode', 'location-weather' )
@@ -125,6 +149,13 @@ const SavedTemplates = () => {
 		saveEditedEntityRecord,
 		invalidateResolution,
 	} = useDispatch( 'core' );
+
+	// Helper to determine post type from item.
+	const getPostType = useCallback( ( item ) => {
+		const isBlockTemplate = blockTemplateList?.some( ( bt ) => bt.id === item.id );
+		return isBlockTemplate ? 'spl_weather_template' : 'location_weather';
+	}, [ blockTemplateList ] );
+
 	const deleteItemHandler = async ( itemId = null ) => {
 		const deleteId = itemId ? [ itemId ] : checkId;
 		if ( deleteId?.length < 1 ) {
@@ -140,14 +171,33 @@ const SavedTemplates = () => {
 			await Promise.all(
 				deleteId.map( async ( id ) => {
 					try {
-						await deleteEntityRecord(
-							'postType',
-							'spl_weather_template',
-							id,
-							{ force: true }
-						);
+						const type = getPostType( { id } );
+						// For classic shortcodes, delete via AJAX.
+						if ( type === 'location_weather' ) {
+							const response = await fetch( ajaxurl, {
+								method: 'POST',
+								headers: {
+									'Content-Type': 'application/x-www-form-urlencoded',
+								},
+								body: new URLSearchParams( {
+									action: 'splw_delete_classic_shortcode',
+									nonce: splw_admin_settings_localize?.nonce || '',
+									post_id: id,
+								} ),
+							} );
+							const data = await response.json();
+							if ( ! data.success ) {
+								throw new Error( data.data?.message || 'Delete failed' );
+							}
+						} else {
+							await deleteEntityRecord(
+								'postType',
+								type,
+								id,
+								{ force: true }
+							);
+						}
 					} catch ( error ) {
-						// console.error(`Error deleting template ID: ${id}`, error);
 						toastErrorMsg(
 							`Error deleting template ID: ${ id }: ${ error } `
 						);
@@ -155,9 +205,27 @@ const SavedTemplates = () => {
 				} )
 			);
 			const updateData = itemId
-				? checkId?.filter( ( itemValueId ) => itemValueId !== deleteId )
+				? checkId?.filter( ( itemValueId ) => itemValueId !== deleteId[ 0 ] )
 				: [];
 			setCheckId( updateData );
+			// Refresh classic list.
+			if ( deleteId.some( ( id ) => ! blockTemplateList?.some( ( bt ) => bt.id === id ) ) ) {
+				const response = await fetch( ajaxurl, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+					},
+					body: new URLSearchParams( {
+						action: 'splw_get_classic_shortcodes',
+						nonce: splw_admin_settings_localize?.nonce || '',
+						search: searchValue || '',
+					} ),
+				} );
+				const data = await response.json();
+				if ( data.success && data.data?.posts ) {
+					setClassicShortcodeList( data.data.posts );
+				}
+			}
 			toastSuccessMsg( 'Template deleted successfully.' );
 		}
 	};
@@ -174,36 +242,74 @@ const SavedTemplates = () => {
 					if ( ! id ) {
 						return;
 					}
-					// Check if record exists in the store
-					const record = await resolveSelect(
-						'core'
-					).getEntityRecord( 'postType', 'spl_weather_template', id );
+					// Determine post type for this ID
+					const postType = getPostType( { id } );
 
-					if ( ! record ) {
-						return;
+					// For classic shortcodes, update via AJAX.
+					if ( postType === 'location_weather' ) {
+						const response = await fetch( ajaxurl, {
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/x-www-form-urlencoded',
+							},
+							body: new URLSearchParams( {
+								action: 'splw_update_classic_status',
+								nonce: splw_admin_settings_localize?.nonce || '',
+								post_id: id,
+								status: newStatus,
+							} ),
+						} );
+						const data = await response.json();
+						if ( ! data.success ) {
+							throw new Error( data.data?.message || 'Update failed' );
+						}
+					} else {
+						// Check if record exists in the store
+						const record = await resolveSelect(
+							'core'
+						).getEntityRecord( 'postType', postType, id );
+
+						if ( ! record ) {
+							return;
+						}
+						await editEntityRecord(
+							'postType',
+							postType,
+							id,
+							{ status: newStatus }
+						);
+						await saveEditedEntityRecord(
+							'postType',
+							postType,
+							id
+						);
 					}
-					await editEntityRecord(
-						'postType',
-						'spl_weather_template',
-						id,
-						{ status: newStatus }
-					);
-					await saveEditedEntityRecord(
-						'postType',
-						'spl_weather_template',
-						id
-					);
-					toastSuccessMsg(
-						'Template post status updated successfully.'
-					);
 				} catch ( error ) {
-					// console.error(`Error update template ID: ${id}`, error);
 					toastErrorMsg(
 						`Error while updating template ID: ${ id }: ${ error } `
 					);
 				}
 			} )
 		);
+		// Refresh classic list if any were updated.
+		if ( updateId.some( ( id ) => ! blockTemplateList?.some( ( bt ) => bt.id === id ) ) ) {
+			const response = await fetch( ajaxurl, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded',
+				},
+				body: new URLSearchParams( {
+					action: 'splw_get_classic_shortcodes',
+					nonce: splw_admin_settings_localize?.nonce || '',
+					search: searchValue || '',
+				} ),
+			} );
+			const data = await response.json();
+			if ( data.success && data.data?.posts ) {
+				setClassicShortcodeList( data.data.posts );
+			}
+		}
+		toastSuccessMsg( 'Template post status updated successfully.' );
 		setCheckId( [] );
 	};
 
@@ -233,29 +339,65 @@ const SavedTemplates = () => {
 		setSelectBulkValue( '' );
 	};
 
-	const duplicateShortcodeHandler = async ( templateId ) => {
+	const duplicateShortcodeHandler = async ( item ) => {
 		try {
-			// Get original template
-			const original = await resolveSelect( 'core' ).getEntityRecord(
-				'postType',
-				'spl_weather_template',
-				templateId
-			);
+			const postType = getPostType( item );
 
-			if ( ! original ) {
-				toastErrorMsg( 'Template not found' );
-				return;
+			if ( postType === 'spl_weather_template' ) {
+				// Block template duplication.
+				const original = await resolveSelect( 'core' ).getEntityRecord(
+					'postType',
+					'spl_weather_template',
+					item.id
+				);
+
+				if ( ! original ) {
+					toastErrorMsg( 'Template not found' );
+					return;
+				}
+
+				await saveEntityRecord( 'postType', 'spl_weather_template', {
+					title: `${ original.title.raw || '(No title)' } (Copy)`,
+					content: original.content?.raw || '',
+					meta: original.meta || {},
+					status: 'draft',
+				} );
+			} else {
+				// Classic shortcode duplication via AJAX.
+				const response = await fetch( ajaxurl, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+					},
+					body: new URLSearchParams( {
+						action: 'splw_duplicate_classic_shortcode',
+						nonce: splw_admin_settings_localize?.nonce || '',
+						post_id: item.id,
+					} ),
+				} );
+				const data = await response.json();
+				if ( ! data.success ) {
+					throw new Error( data.data?.message || 'Duplication failed' );
+				}
+				// Refresh classic list.
+				const refreshResponse = await fetch( ajaxurl, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+					},
+					body: new URLSearchParams( {
+						action: 'splw_get_classic_shortcodes',
+						nonce: splw_admin_settings_localize?.nonce || '',
+						search: searchValue || '',
+					} ),
+				} );
+				const refreshData = await refreshResponse.json();
+				if ( refreshData.success && refreshData.data?.posts ) {
+					setClassicShortcodeList( refreshData.data.posts );
+				}
 			}
 
-			// Save new template (no ID = new record)
-			await saveEntityRecord( 'postType', 'spl_weather_template', {
-				title: `${ original.title.raw || '(No title)' } (Copy)`,
-				content: original.content?.raw || '',
-				meta: original.meta || {},
-				status: 'draft',
-			} );
-
-			// Refresh list
+			// Refresh block templates.
 			invalidateResolution( 'getEntityRecords', [
 				'postType',
 				'spl_weather_template',
@@ -278,7 +420,7 @@ const SavedTemplates = () => {
 	}, [ shortcodeCopied ] );
 
 	useEffect( () => {
-		if ( savedTemplateList?.length < 1 ) {
+		if ( savedTemplateList?.length < 1 && ! loadingClassic ) {
 			if ( timeoutRef.current ) {
 				clearTimeout( timeoutRef.current );
 			}
@@ -286,7 +428,7 @@ const SavedTemplates = () => {
 				setNoPostText( true );
 			}, 300 );
 		}
-	}, [ savedTemplateList ] );
+	}, [ savedTemplateList, loadingClassic ] );
 
 	// Pagination - memoize to prevent unnecessary recalculations
 	const totalPages = useMemo(
@@ -329,6 +471,7 @@ const SavedTemplates = () => {
 					onCopyShortCode={ copyShortCodeHandler }
 					onDuplicate={ duplicateShortcodeHandler }
 					onDelete={ deleteItemHandler }
+					blockTemplateList={ blockTemplateList }
 				/>
 				<SavedTemplatesFooter
 					currentPage={ currentPage }

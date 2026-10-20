@@ -43,7 +43,7 @@ if ( ! class_exists( 'SPLWT_Field_shortcode' ) ) {
 			$post_id = get_the_ID();
 			if ( ! empty( $this->field['shortcode'] ) && 'shortcode' === $this->field['shortcode'] ) {
 				if ( ! empty( $post_id ) ) {
-					$block_editor_url = admin_url( 'post-new.php?post_type=spl_weather_template&splwblock_inserter' );
+					$block_editor_url = admin_url( 'post-new.php?post_type=page&splwblock_inserter' );
 					echo '<div class="splw_shortcode-area">';
 					echo '<p>' . sprintf(
 						/* translators: 1: opening anchor tag to docs, 2: closing anchor tag. */

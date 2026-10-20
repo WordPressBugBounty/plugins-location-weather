@@ -101,7 +101,7 @@ class Weather_Block_Register {
 	/**
 	 * Blocks register function.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */

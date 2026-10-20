@@ -281,7 +281,7 @@
 }
 
 .splw-saved-template-table-title {
-    width: 504px;
+    flex: auto;
     a span {
         color: #2271B1;
         font-weight: 500;
@@ -291,6 +291,19 @@
         span {
             color: #2581c5;
         }
+    }
+}
+
+.splw-saved-template-table-editor_type {
+    width: 120px;
+    .splw-editor-type-badge {
+        display: inline-block;
+        // padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 12px;
+        line-height: 1;
+        text-transform: capitalize;
     }
 }
 

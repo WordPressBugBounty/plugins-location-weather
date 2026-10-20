@@ -15,7 +15,6 @@ export const SavedTemplatesPromo = () => {
 				<div className="splw-saved-template-promo__title-wrap">
 					<h2 className="splw-saved-template-promo__title">
 						{ __( 'Design visually.', 'location-weather' ) }
-						<br />
 						<span>{ __( 'Place it ', 'location-weather' ) }</span>
 						<span className="splw-saved-template-promo__title-accent">
 							{ __( 'anywhere.', 'location-weather' ) }

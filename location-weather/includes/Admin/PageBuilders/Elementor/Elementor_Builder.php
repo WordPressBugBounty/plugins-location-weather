@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Enhanced Elementor integration for Location Weather saved templates.
  *
- * @since 3.2.0
+ * @since 3.1.0
  */
 class Elementor_Builder {
 
 	/**
 	 * Initialize the integration.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */
@@ -36,7 +36,7 @@ class Elementor_Builder {
 	/**
 	 * Register the Location Weather widget in Elementor.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param \Elementor\Widgets_Manager $widgets_manager Elementor widgets manager.
 	 * @return void
@@ -49,7 +49,7 @@ class Elementor_Builder {
 	/**
 	 * Enqueue styles for Elementor preview.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */
@@ -70,7 +70,7 @@ class Elementor_Builder {
 	/**
 	 * Enqueue scripts for Elementor preview.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */

@@ -13,24 +13,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 $prefix = 'location_weather_tools_options';
 
 // Create options.
-SPLW::createOptions(
-	$prefix,
-	array(
-		'menu_title'         => __( 'Tools', 'location-weather' ),
-		'menu_slug'          => 'lw-tools',
-		'menu_parent'        => 'edit.php?post_type=location_weather',
-		'menu_type'          => 'submenu',
-		'show_search'        => false,
-		'show_all_options'   => false,
-		'show_reset_all'     => false,
-		'framework_title'    => __( 'Tools', 'location-weather' ),
-		'framework_class'    => 'splw-tools-options',
-		'show_buttons'       => false, // Custom show button option added for hide save button in tools page.
-		'theme'              => 'light',
-		'show_reset_section' => true,
+// SPLW::createOptions(
+// $prefix,
+// array(
+// 'menu_title'         => __( 'Tools', 'location-weather' ),
+// 'menu_slug'          => 'lw-tools',
+// 'menu_parent'        => 'edit.php?post_type=location_weather',
+// 'menu_type'          => 'submenu',
+// 'show_search'        => false,
+// 'show_all_options'   => false,
+// 'show_reset_all'     => false,
+// 'framework_title'    => __( 'Tools', 'location-weather' ),
+// 'framework_class'    => 'splw-tools-options',
+// 'show_buttons'       => false, // Custom show button option added for hide save button in tools page.
+// 'theme'              => 'light',
+// 'show_reset_section' => true,
 
-	)
-);
+// )
+// );
 // Create a section.
 SPLW::createSection(
 	$prefix,

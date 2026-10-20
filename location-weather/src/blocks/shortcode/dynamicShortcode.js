@@ -9,9 +9,9 @@ const DynamicShortcodeInput = ( {
 	shortCodeList,
 	shortcodeUpdate,
 } ) => (
-	<div className="splwp-gutenberg-shortcode editor-styles-wrapper">
+	<div className="splwp-gutenberg-shortcode sp-w-full">
 		<select
-			className="splwp-shortcode-selector"
+			className="splwp-shortcode-selector sp-w-full"
 			onChange={ ( e ) => shortcodeUpdate( e ) }
 			value={ shortcode }
 		>

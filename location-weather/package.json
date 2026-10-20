@@ -20,7 +20,7 @@
 		"postbuild:admin": "find includes/Admin/AdminDashboard/build -name '*-rtl.css' -type f -delete",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"build:zip": "wp-scripts plugin-zip",
-		"package": "rm -f ../location-weather.zip && rm -rf dist && mkdir -p dist/location-weather && rsync -av --exclude=node_modules --exclude=.git --exclude=.distignore --exclude=gulpfile.js --exclude=package.json --exclude=package-lock.json --exclude=.* --exclude=README.md --exclude=src --exclude=dist . dist/location-weather && cd dist && zip -r ../../location-weather.zip location-weather && cd .. && rm -rf dist",
+		"package": "rm -f ../location-weather.zip && rm -rf dist && mkdir -p dist/location-weather && rsync -av --exclude=node_modules --exclude=.git --exclude=.distignore --exclude=gulpfile.js --exclude=package.json --exclude=package-lock.json --exclude=.* --exclude=README.md --exclude=CHANGELOG.md --exclude=CODE_REVIEW_REPORT_*.md --exclude=src --exclude=dist . dist/location-weather && cd dist && zip -r ../../location-weather.zip location-weather && cd .. && rm -rf dist",
 		"makepot": "php -d memory_limit=3G $(which wp) i18n make-pot . languages/location-weather.pot --exclude=src/",
 		"release": "npm run build:blocks && npm run build:admin && npm run package"
 	},

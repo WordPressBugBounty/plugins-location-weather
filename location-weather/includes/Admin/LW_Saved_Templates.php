@@ -170,7 +170,7 @@ if ( ! class_exists( 'LW_Saved_Templates' ) ) {
 		 * If CSS file doesn't exist, generate it from post meta CSS.
 		 * This handles cases where CSS file was not generated during template save.
 		 *
-		 * @since 3.2.0
+		 * @since 3.1.0
 		 *
 		 * @param int     $template_id Template post ID.
 		 * @param WP_Post $template_post Template post object.

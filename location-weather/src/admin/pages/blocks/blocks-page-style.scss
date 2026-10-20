@@ -7,19 +7,28 @@ $max-width: 1400px;
 
 .sp-location-weather-block-setting {
 
+    .splw-blocks-header-title {
+        margin-bottom: 20px;
+        .spl-weather-blocks-setting-title {
+            margin-bottom: 4px;
+        }
+        .splw-blocks-subtitle {
+            margin: 0;
+            font-size: 14px;
+        }
+    }
     // width and padding.
-    .spl-weather-blocks-settings-page-wrapper,
-    .spl-weather-block-settings-navigation ul {
+    .spl-weather-blocks-settings-page-wrapper {
         max-width: $max-width;
         margin: 0 auto;
         padding: 0 50px;
     }
 
     .spl-weather-block-setting-header-wrapper {
-        padding: 16px 50px;
+        height: 64px;
+        padding: 0 50px;
         display: flex;
         justify-content: space-between;
-        color: #fff;
         align-items: center;
         max-width: $max-width;
         margin: 0 auto;

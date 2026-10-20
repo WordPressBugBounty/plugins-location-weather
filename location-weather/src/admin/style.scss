@@ -22,10 +22,11 @@ $max-width: 1400px;
 
     // icon 
     .spl-weather-blocks-settings-card-icon {
-        width: 48px;
+        width: 32px;
         padding: 6px;
         border: 2px solid #FFE0B3;
         border-radius: 4px;
+        box-sizing: content-box;
     }
 
     // title.
@@ -48,7 +49,7 @@ $max-width: 1400px;
             align-items: center;
             justify-content: space-between;
             background-color: #ffffff;
-            padding: 20px 24px;
+            padding: 20px;
             border-radius: 6px;
             box-shadow: 0 1px 2px 0 hsla(0, 0%, 7%, .2);
             position: relative;
@@ -264,117 +265,6 @@ $max-width: 1400px;
     }
 }
 
-// weather admin panel tabs css.
-.spl-weather-block-settings-navigation {
-    padding-top: 26px;
-    background: #fff;
-    margin-bottom: 48px;
-    border-bottom: 1px solid #dedfe0;
-
-    ul {
-        display: flex;
-        margin: 0;
-        margin: 0 auto;
-        flex-wrap: wrap;
-
-        li {
-            font-size: 16px;
-            font-weight: 500;
-            line-height: 20px;
-            margin: 0;
-            position: relative;
-
-            a {
-                text-decoration: none;
-                padding: 13px 16px;
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                color: $primary-text-color;
-                border: 1px solid transparent;
-                border-radius: 4px 4px 0 0;
-                transition: all 0.2s;
-
-                &.active {
-                    color: $primary-color;
-                    border-color: $primary-color;
-                    background-color: #F0F0F1;
-                    border-bottom-color: #F0F0F1;
-
-                    &::after {
-                        content: '';
-                        position: absolute;
-                        bottom: -1px;
-                        left: 0;
-                        right: 0;
-                        height: 2px;
-                        background-color: #F0F0F1;
-                    }
-                }
-
-                // Badge styles
-                .splwb-nav-badge {
-                    position: absolute;
-                    top: 4px;
-                    right: 4px;
-                    background-color: transparent;
-                    color: #007aff;
-                    font-size: 9px;
-                    font-weight: 500;
-                    padding: 0;
-                    border-radius: 0;
-                    white-space: nowrap;
-                    line-height: normal;
-                    text-transform: uppercase;
-                }
-
-                // Position badge for specific tabs
-                li:nth-child(2) .splwb-nav-badge {
-                    left: 50%;
-                }
-
-                // SVG icon styles
-                svg {
-                    flex-shrink: 0;
-                }
-            }
-
-            // Border-left for Our Plugins tab
-            &.splwb-nav-our-plugins {
-                position: relative;
-
-                &::after {
-                    content: '';
-                    position: absolute;
-                    left: 0;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    width: 1px;
-                    height: 20px;
-                    background-color: #ccc;
-                }
-
-                // Hide when our_plugins is active
-                &.active::after {
-                    display: none;
-                }
-            }
-
-            // Hide border when ul has splwb-hide-our-plugins-border class (about_us or our_plugins active)
-            &.splwb-nav-our-plugins:where(:has(~ .active), :has(+ .active))::after {
-                display: none;
-            }
-        }
-    }
-
-    // Alternative: Hide border when ul has splwb-hide-our-plugins-border class
-    ul.splwb-hide-our-plugins-border {
-        .splwb-nav-our-plugins::after {
-            display: none !important;
-        }
-    }
-}
-
 // .footer css
 .spl-weather-settings-page-footer {
     margin: 80px auto 0;
@@ -438,6 +328,39 @@ $max-width: 1400px;
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+
+    .splw-green-header-notice-dismiss {
+        position: absolute;
+        right: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        transition: opacity .2s ease-in-out;
+
+        &:hover {
+            opacity: .7;
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        svg {
+            width: 14px;
+            height: 14px;
+
+            path {
+                stroke: #fff;
+            }
+        }
+    }
 
     .splw-green-header-notice-content {
         display: flex;
@@ -489,21 +412,40 @@ $max-width: 1400px;
 }
 
 .spl-weather-admin-page-header {
-    background: linear-gradient(90deg, #FF512F 26%, #F09819 100%);
+    background-color: #fff;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 48px;
 
     .spl-weather-admin-page-header-left {
         display: flex;
         align-items: center;
         gap: 10px;
+        flex-shrink: 0;
+
+        > svg {
+            height: 32px;
+            width: auto;
+        }
 
         span {
-            padding: 2px 10px;
-            border: 1px solid rgba(255, 255, 255, .4);
-            border-radius: 40px;
+            border: 1px solid #ddd;
+            border-radius: 17px;
+            height: 24px;
+            padding: 4px 10px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2f2f2f;
             cursor: pointer;
+            background: #fff;
+
+            svg,
+            img {
+                width: 12px;
+                height: 12px;
+            }
         }
 
         .spl-weather-header-changelog-btn {
@@ -514,17 +456,113 @@ $max-width: 1400px;
         }
     }
 
+    // Navigation in center.
+    .spl-weather-admin-dashboard-nav {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        padding: 0;
+        border: none;
+        background: transparent;
+        position: relative;
+
+        ul {
+            list-style: none;
+            display: flex;
+            gap: 24px;
+            margin: 0;
+            padding: 0;
+        }
+
+        // Sliding indicator.
+        .splw-nav-sliding-indicator {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background-color: $primary-color;
+            border-radius: 1px;
+            transition: left 0.3s ease, width 0.3s ease;
+            pointer-events: none;
+        }
+
+        li {
+            font-size: 16px;
+            font-weight: 500;
+            line-height: normal;
+            margin: 0;
+
+            a {
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                height: 64px;
+                // padding: 24px 0;
+                color: $primary-text-color;
+                transition: color 0.3s ease;
+                position: relative;
+
+                &.active {
+                    color: $primary-color;
+                }
+
+                .splw-nav-badge {
+                    position: absolute;
+                    top: 11px;
+                    right: 0;
+                    background-color: transparent;
+                    color: #F07800;
+                    font-size: 10px;
+                    font-weight: 500;
+                    padding: 0;
+                    white-space: nowrap;
+                    line-height: normal;
+                    text-transform: uppercase;
+                }
+            }
+
+            // Divider before Lite vs Pro.
+            &.splw-nav-divider {
+                position: relative;
+                margin-left: 24px;
+
+                &::after {
+                    content: '';
+                    position: absolute;
+                    left: -24px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 1px;
+                    height: 20px;
+                    background-color: #ccc;
+                }
+            }
+        }
+
+        // Nav item with icon styling.
+        a.splw-nav-item-with-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+    }
+
     .spl-weather-admin-page-header-right {
         display: flex;
         gap: 5px;
         font-size: 15px;
         font-weight: 600;
-        color: #fff;
+        color: #2f2f2f;
         background: none;
         border: none;
         cursor: pointer;
         padding: 12px 0;
         position: relative;
+        flex-shrink: 0;
+
+        svg {
+            color: $primary-color;
+        }
 
         &:hover {
             .splw-help-drop-down {
@@ -692,4 +730,13 @@ $max-width: 1400px;
         height: 16px;
         width: 16px;
     }
+}
+
+// Utility classes.
+.spl-d-flex {
+    display: flex;
+}
+
+.sp-flex-col {
+    flex-direction: column;
 }

@@ -9,11 +9,11 @@
  *
  * @wordpress-plugin
  * Plugin Name:       Location Weather
- * Description:       Location Weather is the WordPress weather forecast plugin that allows you to create and display unlimited weather forecasts anywhere on your WordPress website. The plugin uses WordPress Custom Post Types and the Open Weather Map API and WeatherAPI Key.
+ * Description:       <a href="https://locationweather.io/" target="_blank">Location Weather</a> is the all-in-one WordPress weather plugin that lets you create and display unlimited, real-time weather forecasts anywhere on your site — no coding required. Show accurate weather for any location worldwide with Real-time Weather, Forecasts, AQI, Weather Maps, Historical Data, Sun & Moon Times, an AI Weather Assistant, and Global Weather Search. Build beautiful weather widgets in minutes using <strong><a href="https://locationweather.io/patterns/" target="_blank">200+ Ready Weather Patterns</a> and <a href="https://locationweather.io/blocks/" target="_blank">15+ Gutenberg Blocks</a></strong> (Free & Pro), with full support for Blocks, Shortcodes, and Elementor.
  * Plugin URI:        https://locationweather.io/?ref=1
  * Author:            ShapedPlugin LLC
  * Author URI:        https://shapedplugin.com/
- * Version:           3.0.7
+ * Version:           3.1.0
  * Requires at least: 5.9.0
  * Requires PHP:      7.4
  * License:           GPL v2 or later
@@ -31,7 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'LOCATION_WEATHER_FILE', __FILE__ );
 define( 'LOCATION_WEATHER_URL', plugins_url( '', LOCATION_WEATHER_FILE ) );
 define( 'LOCATION_WEATHER_ASSETS', LOCATION_WEATHER_URL . '/assets' );
-define( 'LOCATION_WEATHER_VERSION', '3.0.7' );
+define( 'LOCATION_WEATHER_VERSION', '3.1.0' );
+define( 'LOCATION_WEATHER_CRISP_WEBSITE_ID', '3770a55e-947f-424d-87b8-d93a86f2cd7b' );
 
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 if ( ! ( is_plugin_active( 'location-weather-pro/main.php' ) || is_plugin_active_for_network( 'location-weather-pro/main.php' ) ) ) {
@@ -55,7 +56,7 @@ final class Location_Weather {
 	 *
 	 * @var string
 	 */
-	public $version = '3.0.7';
+	public $version = '3.1.0';
 
 	/**
 	 * The unique slug of this plugin.
@@ -81,9 +82,6 @@ final class Location_Weather {
 		add_action( 'plugins_loaded', array( $this, 'init_plugin' ) );
 		add_action( 'widgets_init', array( $this, 'splw_widget' ) );
 		add_action( 'activated_plugin', array( $this, 'redirect_after_activation' ), 10, 2 );
-		$import_export = new ShapedPlugin\Weather\Admin\Location_Weather_Import_Export();
-		add_action( 'wp_ajax_splw_export_shortcodes', array( $import_export, 'export_shortcodes' ) );
-		add_action( 'wp_ajax_splw_import_shortcodes', array( $import_export, 'import_shortcodes' ) );
 		add_action( 'wp_ajax_splw_ajax_location_weather', array( $this, 'splw_ajax_location_weather' ) );
 		add_action( 'wp_ajax_nopriv_splw_ajax_location_weather', array( $this, 'splw_ajax_location_weather' ) );
 		add_action( 'wp_loaded', array( $this, 'register_all_scripts' ) );
@@ -282,13 +280,8 @@ final class Location_Weather {
 	 * @return void
 	 */
 	public function redirect_after_activation( $file ) {
-		$is_visited_setup_wizard = get_option( 'splw_setup_wizard_visited', false );
 		if ( plugin_basename( __FILE__ ) === $file && ! ( defined( 'DOING_AJAX' ) && DOING_AJAX ) && ( ! ( defined( 'WP_CLI' ) && WP_CLI ) ) ) {
-			if ( $is_visited_setup_wizard ) {
-				exit( esc_url( wp_safe_redirect( admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard' ) ) ) );
-			} else {
-				exit( esc_url( wp_safe_redirect( admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard#setupwizard' ) ) ) );
-			}
+			exit( esc_url( wp_safe_redirect( admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard' ) ) ) );
 		}
 	}
 

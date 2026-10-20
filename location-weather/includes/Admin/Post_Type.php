@@ -40,6 +40,8 @@ class Post_Type {
 				'public'          => false,
 				'show_ui'         => $show_ui,
 				'show_in_menu'    => $show_ui,
+				'show_in_rest'    => true,
+				'rest_base'       => 'location_weather',
 				'menu_icon'       => '',
 				'capability_type' => 'post',
 				'hierarchical'    => false,

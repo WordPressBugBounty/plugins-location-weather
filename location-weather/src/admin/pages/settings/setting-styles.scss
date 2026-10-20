@@ -1,67 +1,95 @@
 .splw-settings-page-container {
     display: flex;
-    width: 1300px;
-    min-height: 360px;
+    gap: 32px;
     align-items: flex-start;
-    border-radius: 4px;
-    border: 1px solid #DDDDDD;
-    background: #ffffff;
-    box-shadow: 0 1px 2px 0 rgba(17, 17, 17, 0.20);
-    overflow: hidden;
+    padding: 0 50px;
     position: relative;
 
-    .splw-setting-tabs {
-        display: block;
+    ul,
+    li {
+        margin: 0;
+        padding: 0;
+    }
+
+    .splw-setting-tabs-wrapper {
         z-index: 10;
-        width: 225px;
+        width: 248px;
         height: 100%;
-        ul,
-        ul li {
-            margin: 0;
-        }
+        background: #ffffff;
+        border: 1px solid #DDDDDD;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .splw-setting-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
     }
 
     .splw-setting-tab {
-        cursor: pointer;
-        border-bottom: 1px solid #E0E0E0;
-        padding: 14px 15px;
-        font-size: 12px;
-        color: #444444;
-        border-radius: 0;
-        text-transform: uppercase;
-        font-weight: 600;
+        padding: 10px 20px 10px 8px;
+        font-size: 14px;
+        line-height: 20px;
+        border-radius: 6px;
+        font-weight: 500;
         z-index: 10;
+        color: #1e1e1e;
         position: relative;
-        background: #F0F0F0;
-        border-right: 1px solid #E0E0E0;
-        display: flex;
-        gap: 8px;
+        background: transparent;
+        border: 1px solid transparent;
         transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
 
-        &.active {
-            background: #FFFFFF;
-            color: #F26C0D;
-            border-right: 1px solid #00000000;
-            box-shadow: 3px 0 0 0 #F26C0D inset;
+        .splw-setting-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+
+            svg {
+                width: 16px;
+                height: 16px;
+            }
 
             path {
-                stroke: #F26C0D;
+                stroke: #1e1e1e;
+            }
+        }
+
+        &:hover {
+            background: #f5f5f5;
+        }
+
+        &.active {
+            background: #ffffff;
+            color: #f26c0d;
+            border: 1px solid #f26c0d;
+
+            .splw-setting-icon path {
+                stroke: #f26c0d;
             }
         }
     }
 
     .splw-setting-tabs-bottom {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        z-index: 9;
-        width: 225px;
-        border-right: 1px solid #E0E0E0;
+        display: none;
     }
 
     .splw-setting-tab-content {
         flex: 1;
         padding: 32px;
+        background: #ffffff;
+        border: 1px solid #DDDDDD;
+        border-radius: 12px;
+        min-width: 0;
         overflow: hidden;
     }
 
@@ -108,6 +136,8 @@
 
     hr {
         margin: 24px 0;
+        border-top: none;
+        border-color: #f0f0f0;
     }
 
     .components-input-control__backdrop {
@@ -118,13 +148,13 @@
     .splw-settings-save-wrapper {
         display: flex;
         gap: 8px;
-        margin-top: 36px;
+        margin-top: 30px;
 
         button {
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 11px 20px;
+            padding: 10px 24px;
             color: #FFFFFF;
             font-size: 16px;
             font-weight: 600;
@@ -137,11 +167,9 @@
 
         .splw-settings-save-btn {
             pointer-events: none;
-            width: 170px;
-            height: 40px;
 
             &.active {
-                background-color: rgb(0, 194, 99);
+                background-color: #3b9752;
                 pointer-events: initial;
             }
         }
@@ -164,18 +192,10 @@
         }
     }
 
-    .spl-weather-component-title {
-        width: 270px;
-        color: #2F2F2F;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 20px;
-    }
-
     .splw-settings-advanced-controls {
         display: flex;
         flex-direction: column;
-        gap: 34px;
+        gap: 20px;
 
         hr {
             margin: 0;
@@ -184,6 +204,49 @@
         .splw-settings-save-wrapper {
             margin: 0;
         }
+    }
+
+    .splw-settings-option {
+        padding-bottom: 20px;
+        border-bottom: 1px solid #f0f0f0;
+        gap: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .spl-weather-input-control-label-wrapper {
+        gap: 4px;
+        width: 50%;
+    }
+
+    .spl-weather-component-title {
+        width: 270px;
+        color: #2F2F2F;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .splw-option-help-text {
+        color: #757575;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 20px;
+    }
+
+    .splw-help-txt {
+        color: #757575;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 20px;
     }
 
     .splw-settings-cache-time {
@@ -217,11 +280,6 @@
         }
     }
 
-    .splw-settings-option {
-        display: flex;
-        align-items: center;
-    }
-
     .api-source {
         .spl-weather-component-title {
             display: block;
@@ -253,9 +311,10 @@
 
     .spl-weather-code-editor-component {
         display: flex;
+        justify-content: space-between;
 
         .spl-weather-code-editor {
-            width: 100%;
+            width: 80%;
         }
     }
 
@@ -318,11 +377,6 @@
     }
 }
 
-.spl-weather-component-title {
-    display: flex;
-    align-items: center;
-}
-
 .splw-settings-info {
     display: flex;
     cursor: help;
@@ -356,8 +410,6 @@
 }
 
 .contribute-text {
-    margin-top: -28px;
-    width: 450px;
 
     .splw-settings-modal-btn {
         cursor: pointer;
@@ -369,4 +421,317 @@
     display: block;
     margin-left: 0px;
     margin-bottom: 30px;
+}
+
+// Tools Tab Styles
+.splw-settings-tools-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    width: 100%;
+
+    .splw-settings-tools-section {
+        display: flex;
+        gap: 32px;
+        width: 100%;
+
+        .splw-settings-tools-section-header {
+            width: 280px;
+            flex-shrink: 0;
+
+            .splw-settings-tools-section-title {
+                color: #2F2F2F;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 1.6;
+                margin: 0;
+            }
+        }
+
+        .splw-settings-tools-section-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            justify-content: center;
+
+            .splw-settings-tools-subtitle {
+                color: #2F2F2F;
+                font-size: 13px;
+                font-weight: 500;
+                line-height: 20px;
+                margin: 0;
+                white-space: nowrap;
+            }
+
+            .splw-settings-tools-radio-group {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+
+                .splw-settings-tools-radio {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    cursor: pointer;
+
+                    input[type="radio"] {
+                        display: none;
+                    }
+
+                    .splw-settings-tools-radio-label {
+                        color: #2F2F2F;
+                        font-size: 13px;
+                        line-height: 20px;
+                        position: relative;
+                        padding-left: 24px;
+
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            left: 0;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            width: 16px;
+                            height: 16px;
+                            border-radius: 10px;
+                            background: #FFFFFF;
+                            border: 1px solid #949494;
+                        }
+
+                        &::after {
+                            content: '';
+                            position: absolute;
+                            left: 5px;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 50%;
+                            background: #FFFFFF;
+                            opacity: 0;
+                            transition: opacity 0.2s ease;
+                        }
+                    }
+
+                    &.active {
+                        .splw-settings-tools-radio-label {
+                            &::before {
+                                background: #1A74E4;
+                                border-color: #1A74E4;
+                            }
+
+                            &::after {
+                                opacity: 1;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .splw-settings-tools-file-input {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+
+                .splw-settings-tools-file-btn {
+                    background: #F0F0F0;
+                    border: 1px solid #2F2F2F;
+                    border-radius: 4px;
+                    padding: 10px 16px;
+                    color: #2F2F2F;
+                    font-size: 13px;
+                    font-weight: 500;
+                    line-height: 13px;
+                    cursor: pointer;
+                    display: inline-block;
+                }
+
+                .splw-settings-tools-file-name {
+                    color: #757575;
+                    font-size: 13px;
+                    line-height: 20px;
+                }
+            }
+
+            .splw-settings-tools-checkbox {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                cursor: pointer;
+
+                input[type="checkbox"] {
+                    width: 16px;
+                    height: 16px;
+                    cursor: pointer;
+                    margin: 0;
+                }
+
+                .splw-settings-tools-checkbox-label {
+                    color: #2F2F2F;
+                    font-size: 13px;
+                    font-weight: 500;
+                    line-height: 20px;
+                }
+            }
+
+            .splw-settings-tools-checkbox-help {
+                color: #757575;
+                font-size: 12px;
+                line-height: 18px;
+                margin: 0;
+            }
+
+            .splw-settings-tools-btn {
+                padding: 10px 16px;
+                border-radius: 4px;
+                border: none;
+                color: #FFFFFF;
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 20px;
+                text-transform: capitalize;
+                cursor: pointer;
+                white-space: nowrap;
+                width: 150px;
+
+                &.splw-settings-tools-btn-primary {
+                    background: #1A74E4;
+                    border-color: #1A74E4;
+
+                    &:hover {
+                        background: #155DB7;
+                        border-color: #155DB7;
+                    }
+                }
+
+                &.splw-settings-tools-btn-secondary {
+                    background: #BBBBBB;
+
+                    &:hover {
+                        background: #A8A8A8;
+                    }
+
+                    &.has-file {
+                        background: #1A74E4;
+
+                        &:hover {
+                            background: #155DB7;
+                        }
+                    }
+                }
+            }
+        }
+
+        .splw-settings-tools-divider {
+            height: 1px;
+            background: #F0F0F0;
+            width: 100%;
+        }
+    }
+}
+
+/* Multi-select dropdown */
+.splw-settings-tools-multiselect {
+    margin-top: 12px;
+    min-width: 260px;
+
+    .splw-tools-multi-select {
+        .splw-tools__control {
+            min-height: 38px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+
+            &:hover {
+                border-color: #ddd;
+            }
+        }
+
+        .splw-tools__value-container {
+            padding: 2px 8px;
+        }
+
+        .splw-tools__multi-value {
+            background-color: #1A74E4;
+            border-radius: 4px;
+            margin: 2px;
+            display: flex;
+            align-items: center;
+
+            .splw-tools__multi-value__label {
+                color: #fff;
+                font-size: 13px;
+            }
+
+            .splw-tools__multi-value__remove {
+                background: transparent;
+                border: none;
+                color: #fff;
+                cursor: pointer;
+
+                &:hover {
+                    background: transparent;
+                    color: #fff;
+                }
+            }
+        }
+
+        .splw-tools__placeholder {
+            color: #757575;
+            font-size: 13px;
+        }
+
+        .splw-tools__single-value,
+        .splw-tools__input {
+            font-size: 13px;
+            color: #2f2f2f;
+            border: none;
+            box-shadow: none;
+            outline: none;
+            min-height: 26px;
+        }
+
+        .splw-tools__menu {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 4px;
+
+            .splw-tools__menu-list {
+                padding: 4px 0;
+
+                .splw-tools__option {
+                    padding: 8px 12px;
+                    font-size: 13px;
+                    cursor: pointer;
+
+                    &:hover {
+                        background-color: #f0f0f0;
+                    }
+
+                    &.splw-tools__option--is-selected {
+                        background-color: #F26C0D;
+                        color: #fff;
+                    }
+
+                    &.splw-tools__option--is-focused {
+                        background-color: #e0e0e0;
+                    }
+                }
+            }
+        }
+
+        .splw-tools__indicator-separator {
+            display: none;
+        }
+
+        .splw-tools__dropdown-indicator,
+        .splw-tools__clear-indicator {
+            padding: 4px;
+        }
+
+        .splw-tools__input-container::after {
+            display: none;
+        }
+    }
 }

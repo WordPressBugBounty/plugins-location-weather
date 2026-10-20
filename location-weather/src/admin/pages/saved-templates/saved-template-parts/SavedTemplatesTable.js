@@ -14,6 +14,7 @@ export const SavedTemplatesTable = ( {
 	onCopyShortCode,
 	onDuplicate,
 	onDelete,
+	blockTemplateList,
 } ) => {
 	return (
 		<table className="splw-saved-template-content-table">
@@ -24,9 +25,7 @@ export const SavedTemplatesTable = ( {
 							key={ i }
 							className={ `splw-saved-template-table-${ item }` }
 						>
-							{ item !== 'checkBox' ? (
-								item
-							) : (
+							{ item === 'checkBox' ? (
 								<input
 									type="checkbox"
 									onChange={ () => {
@@ -34,6 +33,10 @@ export const SavedTemplatesTable = ( {
 									} }
 									checked={ allCheck }
 								/>
+							) : item === 'editor_type' ? (
+								'Editor Type'
+							) : (
+								item
 							) }
 						</th>
 					) ) }
@@ -62,6 +65,7 @@ export const SavedTemplatesTable = ( {
 						onCopyShortCode={ onCopyShortCode }
 						onDuplicate={ onDuplicate }
 						onDelete={ onDelete }
+						blockTemplateList={ blockTemplateList }
 					/>
 				) ) }
 				{ noPostText &&

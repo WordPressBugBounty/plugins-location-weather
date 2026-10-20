@@ -54,6 +54,7 @@ class Splw_Blocks_Page_Wrapper {
 		add_action( 'admin_print_scripts', array( $this, 'disable_admin_notices' ) );
 		add_action( 'wp_ajax_splw_update_setting_options', array( $this, 'splw_update_setting_options' ) );
 		add_action( 'wp_ajax_lwp_clean_weather_transients', array( $this, 'lwp_clean_weather_transients' ) );
+		add_action( 'wp_ajax_splw_dismiss_green_notice', array( $this, 'splw_dismiss_green_notice' ) );
 	}
 
 	/**
@@ -67,20 +68,6 @@ class Splw_Blocks_Page_Wrapper {
 			apply_filters( 'location_weather_access_capability', 'manage_options' ),
 			'splw_admin_dashboard',
 			array( $this, 'blocks_page_wrapper_callback' )
-		);
-		add_submenu_page(
-			'edit.php?post_type=location_weather',
-			__( 'Location Weather Blocks', 'location-weather' ),
-			'Blocks <span class="eap-menu-new-indicator" style="color: #f18200;font-size: 9px; padding-left: 3px;"> NEW!</span>',
-			apply_filters( 'location_weather_access_capability', 'manage_options' ),
-			'edit.php?post_type=location_weather&page=splw_admin_dashboard#blocks'
-		);
-		add_submenu_page(
-			'edit.php?post_type=location_weather',
-			__( 'Location Weather Pro Saved Templates', 'location-weather' ),
-			__( 'Saved Templates', 'location-weather' ),
-			apply_filters( 'location_weather_access_capability', 'manage_options' ),
-			'edit.php?post_type=location_weather&page=splw_admin_dashboard#saved_templates'
 		);
 		add_submenu_page(
 			'edit.php?post_type=location_weather',
@@ -129,12 +116,10 @@ class Splw_Blocks_Page_Wrapper {
 
 					$modified_order = array(
 						'splw_admin_dashboard',
-						'edit.php?post_type=location_weather&page=splw_admin_dashboard#blocks',
-						'edit.php?post_type=location_weather&page=splw_admin_dashboard#saved_templates',
-						'edit.php?post_type=location_weather&page=splw_admin_dashboard#lw_settings',
 						'lw-settings',
 						'edit.php?post_type=location_weather',
 						'post-new.php?post_type=location_weather',
+						'edit.php?post_type=location_weather&page=splw_admin_dashboard#lw_settings',
 						'lw-tools',
 						'edit.php?post_type=location_weather&page=splw_admin_dashboard#lite_vs_pro',
 						'splw_upgrade_to_pro',
@@ -236,6 +221,8 @@ class Splw_Blocks_Page_Wrapper {
 				'current_user'           => wp_get_current_user()->display_name ?? '',
 				'blocks_visibility'      => get_option( 'splw_blocks_visibility_options', array() ),
 				'integrations_options'   => get_option( 'splw_integrations_options', array() ),
+				'green_notice_dismissed' => (bool) get_option( 'splw_green_notice_dismissed', false ),
+				'crisp_website_id'       => LOCATION_WEATHER_CRISP_WEBSITE_ID,
 			)
 		);
 	}
@@ -406,6 +393,27 @@ class Splw_Blocks_Page_Wrapper {
 			$wpdb->query("DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_timeout_sp_weather_api_%')"); // phpcs:ignore -- intentionally ignored to remove specific transients.
 			wp_send_json_success();
 		}
+	}
+
+	/**
+	 * Handle AJAX request to dismiss the green header notice.
+	 *
+	 * Stores the dismissal permanently so the notice stays hidden
+	 * until the plugin is re-activated.
+	 *
+	 * @return void
+	 */
+	public function splw_dismiss_green_notice() {
+		// Check user capabilities, current_user_can() is called internally.
+		location_weather_verify_capability();
+
+		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'splw_admin_settings_nonce' ) ) {
+			wp_send_json_error( __( 'Invalid nonce.', 'location-weather' ) );
+		}
+
+		update_option( 'splw_green_notice_dismissed', true );
+		wp_send_json_success();
 	}
 
 	/**

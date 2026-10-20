@@ -20,32 +20,30 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 1. Whether the page builder is active
  * 2. User's integration settings
  *
- * @since 3.2.0
+ * @since 3.1.0
  */
 class Manager {
 
 	/**
 	 * Get available integrations.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return array Integration key => class name.
 	 */
 	private static function get_integrations() {
 		return array(
 			'elementor' => Elementor\Elementor_Builder::class,
-			'bricks'    => Bricks\Bricks_Builder::class,
-			'beaver'    => Beaver\Beaver_Builder::class,
 			'divi'      => Divi\Divi_Builder::class,
-			'oxygen'    => Oxygen\Oxygen_Builder::class,
 			'wpbakery'  => WPBakery\WPBakery_Builder::class,
+			// Note: Beaver and Bricks are loaded directly via require_once in init() method.
 		);
 	}
 
 	/**
 	 * Check if a page builder is active.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param string $builder Builder key.
 	 * @return bool
@@ -56,14 +54,12 @@ class Manager {
 				return defined( 'ELEMENTOR_VERSION' );
 			case 'divi':
 				return defined( 'ET_BUILDER_VERSION' );
-			// case 'bricks':
-			// return class_exists( 'Bricks\Frontend' );
-			// case 'beaver':
-			// return class_exists( 'FLBuilder' );
-			// case 'oxygen':
-			// return defined( 'CT_VERSION' );
-			// case 'wpbakery':
-			// return defined( 'WPB_VC_VERSION' );
+			case 'bricks':
+				return defined( 'BRICKS_VERSION' );
+			case 'beaver':
+				return class_exists( 'FLBuilder' );
+			case 'wpbakery':
+				return defined( 'WPB_VC_VERSION' );
 			default:
 				return false;
 		}
@@ -72,7 +68,7 @@ class Manager {
 	/**
 	 * Check if an integration is enabled in settings.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param string $builder Builder key.
 	 * @return bool
@@ -99,11 +95,20 @@ class Manager {
 	/**
 	 * Initialize all integrations.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */
 	public static function init() {
+		// Load Oxygen integration directly (uses its own init hook).
+		self::load_oxygen_integration();
+
+		// Load Beaver Builder integration directly.
+		self::load_beaver_integration();
+
+		// For Bricks, load on init hook with priority 10 (before init.php registers at priority 11).
+		add_action( 'init', array( __CLASS__, 'load_bricks_integration' ), 10 );
+
 		$integrations = self::get_integrations();
 
 		foreach ( $integrations as $key => $class ) {
@@ -131,9 +136,59 @@ class Manager {
 	}
 
 	/**
+	 * Load Oxygen integration.
+	 *
+	 * @since 3.1.0
+	 *
+	 * @return void
+	 */
+	private static function load_oxygen_integration() {
+		if ( ! class_exists( 'OxyEl' ) ) {
+			return;
+		}
+
+		if ( ! self::is_integration_enabled( 'oxygen' ) ) {
+			return;
+		}
+
+		require_once __DIR__ . '/Oxygen/init.php';
+	}
+
+	/**
+	 * Load Beaver Builder integration.
+	 *
+	 * @since 3.1.0
+	 *
+	 * @return void
+	 */
+	private static function load_beaver_integration() {
+		if ( ! class_exists( 'FLBuilder' ) ) {
+			return;
+		}
+
+		if ( ! self::is_integration_enabled( 'beaver' ) ) {
+			return;
+		}
+
+		require_once __DIR__ . '/Beaver/location-weather-beaver-module.php';
+	}
+
+	/**
+	 * Load Bricks Builder integration.
+	 *
+	 * @since 3.1.0
+	 *
+	 * @return void
+	 */
+	public static function load_bricks_integration() {
+		// Load the init.php file (it handles its own BRICKS_VERSION and settings check).
+		require_once __DIR__ . '/Bricks/init.php';
+	}
+
+	/**
 	 * Check and load Divi integration on init hook.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */

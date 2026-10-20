@@ -20,11 +20,13 @@ class Admin {
 	public function __construct() {
 		new Admin\AdminDashboard\Splw_Blocks_Page_Wrapper();
 		new Admin\Post_Type();
+		new Admin\Classic_Shortcode_Ajax();
 		new Admin\Admin_Notices();
 		new Admin\Scripts();
 		new Admin\Updater();
 		new Admin\Preview\LW_Preview();
 		new Admin\Cron();
+		new Admin\Location_Weather_Import_Export();
 		$this->init_filters_actions();
 	}
 

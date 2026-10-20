@@ -68,6 +68,18 @@ export const saveSettingOptions = async (
 	}
 };
 
+export const dismissGreenNotice = async () => {
+	try {
+		const formData = new FormData();
+		formData.append( 'nonce', splw_admin_settings_localize.nonce );
+		formData.append( 'action', 'splw_dismiss_green_notice' );
+
+		await axios.post( ajaxurl, formData );
+	} catch ( error ) {
+		console.error( 'Request error:', error );
+	}
+};
+
 export const toastSuccessMsg = ( message ) => {
 	return toast.success( message, {
 		style: {

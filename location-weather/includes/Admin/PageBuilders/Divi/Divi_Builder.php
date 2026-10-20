@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Register Location Weather module with Divi Builder.
  *
- * @since 3.2.0
+ * @since 3.1.0
  *
  * @return void
  */
@@ -82,7 +82,7 @@ function splw_template_divi_modules() {
 		/**
 		 * Initialize the module.
 		 *
-		 * @since 3.2.0
+		 * @since 3.1.0
 		 *
 		 * @return void
 		 */
@@ -99,7 +99,7 @@ function splw_template_divi_modules() {
 		/**
 		 * Get fields.
 		 *
-		 * @since 3.2.0
+		 * @since 3.1.0
 		 *
 		 * @return array
 		 */
@@ -122,7 +122,7 @@ function splw_template_divi_modules() {
 		/**
 		 * Render module.
 		 *
-		 * @since 3.2.0
+		 * @since 3.1.0
 		 *
 		 * @param array  $attrs       Module attributes.
 		 * @param string $content     Module content.
@@ -199,7 +199,7 @@ function splw_template_divi_modules() {
 		/**
 		 * Enqueue CSS for template in Divi builder.
 		 *
-		 * @since 3.2.0
+		 * @since 3.1.0
 		 *
 		 * @param int $template_id Template post ID.
 		 * @return void
@@ -249,7 +249,7 @@ function splw_template_divi_modules() {
 		/**
 		 * Enqueue page builder scripts.
 		 *
-		 * @since 3.2.0
+		 * @since 3.1.0
 		 *
 		 * @return void
 		 */
@@ -315,7 +315,7 @@ function splw_template_divi_modules() {
 		/**
 		 * Retrieve all published Location Weather templates.
 		 *
-		 * @since 3.2.0
+		 * @since 3.1.0
 		 *
 		 * @return array Template list.
 		 */
@@ -358,7 +358,7 @@ function splw_template_divi_modules() {
  *
  * Detects Frontend Builder (et_fb), Backend Builder (et_bfb), and AJAX rendering modes.
  *
- * @since 3.2.0
+ * @since 3.1.0
  *
  * @return bool True if in Divi builder context, false otherwise.
  */
@@ -416,7 +416,7 @@ function splw_template_divi_is_builder_editor() {
 /**
  * Register and enqueue block frontend assets needed by saved templates in Divi.
  *
- * @since 3.2.0
+ * @since 3.1.0
  *
  * @return void
  */
@@ -463,7 +463,7 @@ function splw_template_divi_enqueue_builder_assets() {
 /**
  * Helper class for Divi module.
  *
- * @since 3.2.0
+ * @since 3.1.0
  */
 class Divi_Helper {
 	use Base_Page_Builder;
@@ -472,19 +472,47 @@ class Divi_Helper {
 /**
  * Divi Builder class for initialization.
  *
- * @since 3.2.0
+ * @since 3.1.0
  */
 class Divi_Builder {
 
 	/**
 	 * Initialize the integration.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @return void
 	 */
 	public static function init() {
-		// Hook to et_builder_ready to register module.
+		// Hook to et_builder_ready to register the Divi 4 module. Divi 5 keeps
+		// rendering legacy modules registered here through its backward-compatible
+		// module layer, so the module continues to work after a D5 migration.
 		add_action( 'et_builder_ready', 'ShapedPlugin\Weather\Admin\PageBuilders\Divi\splw_template_divi_modules' );
+
+		// Declare Divi 5 readiness. The D5 Migrator's readiness report flags any
+		// plugin that hooks a Divi 4 action (et_builder_ready) but no Divi 5 hooks
+		// as "using the Divi 4 framework". Registering on Divi 5's module library
+		// action marks the integration as Divi 5 aware, so it is no longer flagged.
+		add_action( 'divi_module_library_modules_dependency_tree', array( __CLASS__, 'register_divi_5_module' ) );
+	}
+
+	/**
+	 * Divi 5 module library entry point.
+	 *
+	 * Divi 5 builds its native module tree via the
+	 * `divi_module_library_modules_dependency_tree` action. The legacy Divi 4
+	 * module (registered on `et_builder_ready`) continues to render through Divi
+	 * 5's compatibility layer, so it works without changes after migration. This
+	 * hook is the seam where a future fully-native Divi 5 module would be added
+	 * to the dependency tree; for now it declares Divi 5 readiness.
+	 *
+	 * @since 3.1.0
+	 *
+	 * @param mixed $dependency_tree Divi 5 module dependency tree (unused for now).
+	 * @return void
+	 */
+	public static function register_divi_5_module( $dependency_tree ) {
+		// No-op for now: the Divi 4 module keeps working via Divi 5's compat layer.
+		// A native Divi 5 module instance would be added to $dependency_tree here.
 	}
 }

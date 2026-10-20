@@ -166,6 +166,7 @@ class Blocks {
 				'blockOptions'      => get_option( 'splw_blocks_visibility_options' ),
 				'weather_api_info'  => $weather_api_info,
 				'savedTemplatesUrl' => admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard#saved_templates' ),
+				'canAccessPatterns' => current_user_can( 'edit_others_posts' ),
 			)
 		);
 		wp_localize_script(
@@ -231,7 +232,7 @@ class Blocks {
 	 * Block template renderer.
 	 * Provides compatibility for calling `self::block_template_renderer()` within this class.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param string  $template Template name to render.
 	 * @param boolean $is_main_template check the template is main template.

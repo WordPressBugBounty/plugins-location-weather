@@ -145,7 +145,7 @@ $error_message = false;
 if ( 'openweather_api' === $api_source ) {
 	// Return error message if no WeatherAPI key is set.
 	if ( empty( $appid ) ) {
-		$error_message = sprintf( 'Please set your <a href="' . admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard#lw_settings' ) . '" target="_blank">API key</a> for OpenWeather.' );
+		$error_message = sprintf( 'Please set your own <a href="' . admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard#lw_settings' ) . '" target="_blank">Weather API key</a> to display weather data smoothly.' );
 		return;
 	}
 	// Get the current weather data from the OpenWeather API.

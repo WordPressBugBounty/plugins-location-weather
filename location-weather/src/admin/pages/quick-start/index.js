@@ -166,7 +166,7 @@ const QuickStart = ( { blockSettings, blockShowHideHandler, setPageAndHash } ) =
 									) }
 								</p>
 								<a
-									href={ `${ splw_admin_settings_localize?.homeUrl }wp-admin/post-new.php?post_type=spl_weather_template&splwblock_inserter` }
+									href={ `${ splw_admin_settings_localize?.homeUrl }wp-admin/post-new.php?post_type=page&splwblock_inserter` }
 									className="splwb-qs-create-btn"
 								>
 									<i className="dashicons dashicons-plus-alt2"></i>
@@ -288,7 +288,7 @@ const QuickStart = ( { blockSettings, blockShowHideHandler, setPageAndHash } ) =
 							<span className="splwb-qs-hot-tag">{ __( 'Hot', 'location-weather' ) }</span>
 							<div className="splwb-qs-patterns-gradient">
 								<span className="splwb-qs-patterns-text">
-									{ __( '200+ Weather patterns Library', 'location-weather' ) }
+									{ __( '200+ Weather Patterns Library', 'location-weather' ) }
 								</span>
 							</div>
 						</div>
@@ -307,7 +307,7 @@ const QuickStart = ( { blockSettings, blockShowHideHandler, setPageAndHash } ) =
 							</p>
 							<div className="splwb-qs-patterns-btn-wrapper">
 								<a
-									href={ `${ splw_admin_settings_localize?.homeUrl }wp-admin/post-new.php?post_type=spl_weather_template&splw_pattern_library` }
+									href={ `${ splw_admin_settings_localize?.homeUrl }wp-admin/post-new.php?post_type=page&splw_pattern_library` }
 									className="splwb-qs-patterns-btn"
 								>
 									{ __( 'Start with Ready Patterns', 'location-weather' ) }

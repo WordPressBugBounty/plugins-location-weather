@@ -1,5 +1,5 @@
 // Custom slider function to handle horizontal scrolling of weather items.
-const customSlider = ( sliderContainer ) => {
+function customSlider( sliderContainer ) {
 	const sliderItems = sliderContainer.querySelectorAll(
 		'.spl-weather-custom-slider-item'
 	);

@@ -120,6 +120,7 @@ const blocks = [
 		save: SectionHeadingSave,
 	},
 	{
+		apiVersion: 3,
 		name: 'sp-location-weather-pro/shortcode',
 		edit: ShortCodeEdit,
 		save: () => null,

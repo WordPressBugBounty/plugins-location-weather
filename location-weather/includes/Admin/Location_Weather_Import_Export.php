@@ -19,6 +19,50 @@ if ( ! class_exists( 'Location_Weather_Import_Export' ) ) {
 	class Location_Weather_Import_Export {
 
 		/**
+		 * Class constructor.
+		 */
+		public function __construct() {
+			add_action( 'wp_ajax_splw_get_shortcodes_for_export', array( $this, 'get_shortcodes_for_export' ) );
+			add_action( 'wp_ajax_splw_export_shortcodes', array( $this, 'export_shortcodes' ) );
+			add_action( 'wp_ajax_splw_import_shortcodes', array( $this, 'import_shortcodes' ) );
+		}
+
+		/**
+		 * Get shortcode list for export.
+		 *
+		 * @return void
+		 */
+		public function get_shortcodes_for_export() {
+			// Check user capabilities.
+			location_weather_verify_capability();
+
+			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+			if ( ! wp_verify_nonce( $nonce, 'splw_admin_settings_nonce' ) ) {
+				wp_send_json_error( __( 'Invalid nonce.', 'location-weather' ) );
+			}
+
+			$args = array(
+				'post_type'      => 'location_weather',
+				'post_status'    => array( 'publish', 'draft' ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			);
+
+			$query = new \WP_Query( $args );
+			$post_ids = $query->posts;
+
+			$posts = array();
+			foreach ( $post_ids as $post_id ) {
+				$posts[] = array(
+					'id'    => $post_id,
+					'title' => get_the_title( $post_id ) ? get_the_title( $post_id ) : '#' . $post_id,
+				);
+			}
+
+			wp_send_json_success( $posts );
+		}
+
+		/**
 		 * Export
 		 *
 		 * @param  mixed $shortcode_ids Export Wp carousel shortcode ids.
@@ -69,15 +113,12 @@ if ( ! class_exists( 'Location_Weather_Import_Export' ) ) {
 		 * @return void
 		 */
 		public function export_shortcodes() {
-			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-			if ( ! wp_verify_nonce( $nonce, 'splwt_options_nonce' ) ) {
-				wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ) ), 401 );
-			}
-
 			// Check user capabilities.
-			$_capability = apply_filters( 'splw_import_export_user_capability', 'manage_options' );
-			if ( ! current_user_can( $_capability ) ) {
-				wp_send_json_error( array( 'error' => esc_html__( 'You do not have permission to export.', 'location-weather' ) ) );
+			location_weather_verify_capability();
+
+			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+			if ( ! wp_verify_nonce( $nonce, 'splw_admin_settings_nonce' ) ) {
+				wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ) ), 401 );
 			}
 
 			$shortcode_ids = '';
@@ -170,15 +211,12 @@ if ( ! class_exists( 'Location_Weather_Import_Export' ) ) {
 		 * @return void
 		 */
 		public function import_shortcodes() {
-			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-			if ( ! wp_verify_nonce( $nonce, 'splwt_options_nonce' ) ) {
-				wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ) ), 401 );
-			}
-
 			// Check user capabilities.
-			$_capability = apply_filters( 'splw_import_export_user_capability', 'manage_options' );
-			if ( ! current_user_can( $_capability ) ) {
-				wp_send_json_error( array( 'error' => esc_html__( 'You do not have permission to import.', 'location-weather' ) ) );
+			location_weather_verify_capability();
+
+			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+			if ( ! wp_verify_nonce( $nonce, 'splw_admin_settings_nonce' ) ) {
+				wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ) ), 401 );
 			}
 
 			// Don't worry sanitize after JSON decode below.

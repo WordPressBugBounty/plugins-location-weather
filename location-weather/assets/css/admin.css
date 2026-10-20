@@ -9,9 +9,9 @@
     justify-content: center;
     align-items: center;
 }
-#adminmenu #menu-posts-location_weather li:nth-child(5) a{
+/* #adminmenu #menu-posts-location_weather li:nth-child(5) a{
 	border-bottom: 1px solid rgba(255, 255, 255, 0.10)
-}
+} */
 
 .sp-go-pro-icon {
 	background-image: url(../images/premium.svg);

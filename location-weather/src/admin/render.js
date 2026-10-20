@@ -16,6 +16,22 @@ import Integrations from './pages/integrations';
 import useIntegrationsOptions from './hooks/useIntegrationsOptions';
 import { OurPluginsIcon } from './icons';
 
+// Inject Crisp chat script
+const initCrispChat = () => {
+	if ( window.$crisp ) {
+		return;
+	}
+	window.$crisp = [];
+	window.CRISP_WEBSITE_ID = splw_admin_settings_localize?.crisp_website_id || "";
+	( function () {
+		const d = document;
+		const s = d.createElement( "script" );
+		s.src = "https://client.crisp.chat/l.js";
+		s.async = 1;
+		d.getElementsByTagName( "head" )[ 0 ].appendChild( s );
+	}() );
+};
+
 // Function to update the active state of sidebar menu items.
 const updateSidebarActive = ( pageName ) => {
 	const postMenu = document.getElementById( 'menu-posts-location_weather' );
@@ -90,6 +106,11 @@ const Render = () => {
 	// Update Sidebar active menu based on hash link.
 	updateSidebarActive( hashValue );
 
+	// Initialize Crisp chat
+	useEffect( () => {
+		initCrispChat();
+	}, [] );
+
 	// Fetch block settings data from API.
 	const [ options, setOptions ] = useBlockOptions();
 
@@ -153,7 +174,7 @@ const Render = () => {
 
 	const menuItems = [
 		{
-			label: __( 'Getting Started', 'location-weather' ),
+			label: __( 'Dashboard', 'location-weather' ),
 			value: 'getting-start',
 			hash: '#',
 		},
@@ -184,11 +205,6 @@ const Render = () => {
 			hash: '#lite_vs_pro',
 		},
 		{
-			label: __( 'About Us', 'location-weather' ),
-			value: 'about_us',
-			hash: '#about_us',
-		},
-		{
 			label: __( 'Our Plugins', 'location-weather' ),
 			value: 'our_plugins',
 			hash: '#our_plugins',
@@ -203,32 +219,12 @@ const Render = () => {
 	return (
 		<>
 			{ /* header */ }
-			<HeaderItems />
+			<HeaderItems
+				menuItems={ menuItems }
+				currentPage={ page }
+				setPageAndHash={ setPageAndHash }
+			/>
 			<div className="spl-weather-blocks-settings-page-container">
-				{ /* Blocks settings page navigation tab */ }
-				<div className="spl-weather-block-settings-navigation">
-					<ul className={ page === 'our_plugins' || page === 'about_us' ? 'splwb-hide-our-plugins-border' : '' }>
-						{ menuItems.map( ( item ) => (
-							<li key={ item.value } className={ `${ item.value === 'our_plugins' ? 'splwb-nav-our-plugins' : '' } ${ page === item.value ? 'active' : '' }` }>
-								<a
-									href={ item.hash }
-									className={
-										page === item.value ? 'active' : ''
-									}
-									onClick={ () =>
-										setPageAndHash( item.value )
-									}
-								>
-									{ item.icon }
-									{ item.label }
-								{ item.badge && (
-									<span className="splwb-nav-badge">{ __( 'NEW!', 'location-weather' ) }</span>
-								) }
-								</a>
-							</li>
-						) ) }
-					</ul>
-				</div>
 				{ /* Render pages based on tab click */ }
 				<div className="spl-weather-blocks-settings-page-wrapper">
 					{ ( page === 'getting-start' || page === '' ) && (
@@ -245,7 +241,9 @@ const Render = () => {
 						/>
 					) }
 					{ page === 'saved_templates' && <SavedTemplates /> }
-					{ page === 'lw_settings' && <Settings /> }
+					{ page === 'lw_settings' && (
+							<Settings setPageAndHash={ setPageAndHash } />
+						) }
 						{ page === 'integrations' && (
 							<Integrations
 								integrationSettings={ integrationOptions }

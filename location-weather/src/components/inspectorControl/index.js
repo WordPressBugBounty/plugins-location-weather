@@ -67,7 +67,6 @@ const InspectorControl = ( { attributes, setAttributes, Inspector } ) => {
 					<div className="spl-weather-block-doc-link">
 						<a href={ docLink } target="_blank">
 							{ __( 'Documentation ', 'location-weather' ) }{ ' ' }
-							<ArrowUpRight />
 						</a>
 					</div>
 					<div className="spl-weather-block-preview-btn-wrapper">

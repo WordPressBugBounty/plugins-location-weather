@@ -18,7 +18,7 @@ export const integrationsRegisterInfo = {
 		icon: <ElementorIcon />,
 		iconBg: '#EE00EE',
 		demoLink: '#',
-		docsLink: 'https://locationweather.io/docs/location-weather-with-elementor/',
+		docsLink: 'https://locationweather.io/docs/how-to-use-location-weather-blocks-in-elementor-by-saved-templates/',
 		upcoming: false,
 	},
 	divi: {
@@ -30,7 +30,7 @@ export const integrationsRegisterInfo = {
 		icon: <DiviIcon />,
 		iconBg: 'linear-gradient(135deg, #4b81eb 0%, #6752f4 100%)',
 		demoLink: '#',
-		docsLink: 'https://locationweather.io/docs/location-weather-with-divi-builder/',
+		docsLink: 'https://locationweather.io/docs/how-to-use-location-weather-blocks-in-divi-by-saved-templates/',
 		upcoming: false,
 	},
 	wpbakery: {
@@ -42,8 +42,8 @@ export const integrationsRegisterInfo = {
 		icon: <WPBakeryIcon />,
 		iconBg: 'linear-gradient(135deg, #0074af 0%, #037bb1 12%, #0c79b7 24%, #1c80c1 36%, #328acf 39%, #4f96e1 51%, #7fabff 72%)',
 		demoLink: 'https://locationweather.io/demo/wpbakery/',
-		docsLink: 'https://locationweather.io/docs/',
-		upcoming: true,
+		docsLink: 'https://locationweather.io/docs/how-to-use-location-weather-blocks-in-wpbakery/',
+		upcoming: false,
 	},
 	oxygen: {
 		name: __( 'Oxygen', 'location-weather' ),
@@ -54,8 +54,8 @@ export const integrationsRegisterInfo = {
 		icon: <OxygenIcon />,
 		iconBg: 'linear-gradient(135deg, #2c1870 0%, #783fff 77%)',
 		demoLink: 'https://locationweather.io/demo/oxygen/',
-		docsLink: 'https://locationweather.io/docs/',
-		upcoming: true,
+		docsLink: 'https://locationweather.io/docs/how-to-use-location-weather-blocks-in-oxygen-builder/',
+		upcoming: false,
 	},
 	beaver: {
 		name: __( 'Beaver', 'location-weather' ),
@@ -66,8 +66,8 @@ export const integrationsRegisterInfo = {
 		icon: <BeaverIcon />,
 		iconBg: 'linear-gradient(135deg, #aa7a55 13%, #8c5934 89%)',
 		demoLink: 'https://locationweather.io/demo/beaver/',
-		docsLink: 'https://locationweather.io/docs/',
-		upcoming: true,
+		docsLink: 'https://locationweather.io/docs/how-to-use-location-weather-blocks-in-beaver-builder/',
+		upcoming: false,
 	},
 	bricks: {
 		name: __( 'Bricks', 'location-weather' ),
@@ -78,7 +78,7 @@ export const integrationsRegisterInfo = {
 		icon: <BricksIcon />,
 		iconBg: 'linear-gradient(135deg, #ffaa00 11%, #ffce4f 88%)',
 		demoLink: 'https://locationweather.io/demo/bricks/',
-		docsLink: 'https://locationweather.io/docs/',
-		upcoming: true,
+		docsLink: 'https://locationweather.io/docs/how-to-use-location-weather-blocks-in-bricks-builder/',
+		upcoming: false,
 	},
 };

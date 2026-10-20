@@ -50,7 +50,7 @@ class Render_Blocks_Templates {
 	/**
 	 * Block template renderer.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 *
 	 * @param string  $template Template name to render.
 	 * @param boolean $is_main_template check the template is main template.
@@ -71,7 +71,7 @@ class Render_Blocks_Templates {
 	/**
 	 * Renders the weather block template.
 	 *
-	 * @since 3.2.0
+	 * @since 3.1.0
 	 * @param array  $attributes {
 	 *      Block attributes.
 	 *

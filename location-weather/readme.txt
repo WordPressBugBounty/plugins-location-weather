@@ -2,8 +2,8 @@
 Contributors: shapedplugin, khalilu, rubel_miah, shamimmiashuhagh
 Tags: weather, weather forecast, weather widget, air quality, weather block
 Requires at least: 5.9.0
-Tested up to: 7.0
-Stable tag: 3.0.7
+Tested up to: 7.1
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ Real-time Weather, Forecast, AQI, Weather Maps, Historical Data, Sun & Moon Time
 
 Whether you need a simple current weather widget, a detailed weather forecast widget, a live weather map for WordPress, an Air Quality Index (AQI) display, Sun & Moon Times, or an AI Weather Assistant, Location Weather does it all from one **lightweight** and feature-rich plugin. The plugin is fully supported with different page builders like Elementor, Divi, and Classic Shortcodes.
 
-Trusted by **20,000+ happy users** and **130+ ⭐⭐⭐⭐⭐ Reviews & 4.9/5** Happiness Rating on [**Trustpilot**](https://www.trustpilot.com/review/shapedplugin.com). Location Weather is the complete weather forecast plugin for travel sites, hotels, news portals, agriculture, events, real estate, and any WordPress site where weather matters.
+Trusted by **20,000+ happy users** and **178+ ⭐⭐⭐⭐⭐ Reviews & 4.9/5** Happiness Rating on [**Trustpilot**](https://www.trustpilot.com/review/shapedplugin.com). Location Weather is the complete weather forecast plugin for travel sites, hotels, news portals, agriculture, events, real estate, and any WordPress site where weather matters.
 
 https://www.youtube.com/watch?v=vLdIHhP4v-I&list=PLoUb-7uG-5jP_5pNrdBCKxgPrCp_rS89G
 
@@ -260,13 +260,13 @@ Discover our powerful WordPress and WooCommerce plugins designed to save time, b
 
 [**Logo Carousel**](https://wordpress.org/plugins/logo-carousel-free/) – Display client, partner, or brand logos in responsive carousels to build credibility, strengthen brand identity, and showcase partnerships effectively.
 
-[**WooGallery**](https://wordpress.org/plugins/gallery-slider-for-woocommerce/) – Create beautiful, responsive product galleries for WooCommerce to showcase images attractively, improve user experience, and increase product engagement.
+[**Reno Product Gallery**](https://wordpress.org/plugins/gallery-slider-for-woocommerce/) – Create beautiful, responsive product galleries for WooCommerce to showcase images attractively, improve user experience, and increase product engagement.
 
 [**Smart Swatches**](https://wordpress.org/plugins/smart-swatches/) – Replace default WooCommerce variation dropdowns with color, image, and label swatches to improve product selection and enhance the shopping experience.
 
 [**Product Slider (Smart Store)**](https://wordpress.org/plugins/woo-product-slider/) – Build modern, conversion-focused WooCommerce store layouts with advanced features to improve product visibility, user experience, and sales performance.
 
-[**WooCategory**](https://wordpress.org/plugins/woo-category-slider-grid/) – Display WooCommerce product categories in stylish grids or sliders to improve navigation, highlight collections, and enhance store browsing experience.
+[**Reno Product Category**](https://wordpress.org/plugins/woo-category-slider-grid/) – Display WooCommerce product categories in stylish grids or sliders to improve navigation, highlight collections, and enhance store browsing experience.
 
 
 
@@ -383,6 +383,21 @@ Both work great. **OpenWeatherMap** provides global coverage and detailed data, 
 
 
 == Changelog ==
+
+= Version 3.1.0 - Oct 20, 2026 =
+* New: The WP Bakery Page Builder Addon to display saved weather templates.
+* New: The Beaver Builder Addon to display saved weather templates.
+* New: The Bricks Builder Addon to display saved weather templates.
+* New: The Oxygen Builder Addon to display saved weather templates.
+* New: The Tools tab in the settings to export and import weather shortcodes.
+* New: Manage classic weather shortcodes directly from the Saved Templates page, including duplicate, delete, and publish status toggling.
+* New: Live chat support widget in the plugin dashboard.
+* Improved: The dashboard header navigation style improved.
+* Improved: The Saved Templates table now lists both block editor templates and classic shortcodes with an editor type badge.
+* Improved: The green upgrade notice in the dashboard can now be dismissed permanently.
+* Improved: The shortcode block editor UI simplified and updated to the latest block editor API.
+* Improved: The Pattern Library toolbar button is now hidden for user roles that cannot access it.
+* Tested: WordPress 7.1.3 compatibility.
 
 = Version 3.0.7 - Jul 23, 2026 =
 * Improved: Added capability checks to all AJAX handlers and admin actions to prevent unauthorized access.

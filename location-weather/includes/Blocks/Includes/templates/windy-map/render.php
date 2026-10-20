@@ -4,7 +4,7 @@
  *
  * This template displays the Windy.com weather map.
  *
- * @since 3.2.0
+ * @since 3.1.0
  * @version 1.0.0
  *
  * @package Location_Weather_Pro/Blocks

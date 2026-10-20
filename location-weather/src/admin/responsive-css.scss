@@ -16,17 +16,17 @@
 
     // menu page spacing.
     .sp-location-weather-block-setting {
-        .spl-weather-block-settings-navigation {
-            margin-bottom: 30px;
+        .spl-weather-block-setting-header-wrapper {
+            padding: 0 30px;
         }
 
-        .spl-weather-block-setting-header-wrapper,
         .spl-weather-blocks-settings-page-wrapper {
             padding: 20px 30px;
         }
 
-        .spl-weather-block-settings-navigation ul {
+        .spl-weather-admin-dashboard-nav ul {
             padding: 0 30px;
+            flex-wrap: wrap;
         }
     }
 
@@ -66,17 +66,17 @@
 @media only screen and (max-width: 599px) {
     // menu page spacing.
     .sp-location-weather-block-setting {
-        .spl-weather-block-settings-navigation {
-            margin-bottom: 30px;
+        .spl-weather-block-setting-header-wrapper {
+            padding: 0 30px;
         }
 
-        .spl-weather-block-setting-header-wrapper,
         .spl-weather-blocks-settings-page-wrapper {
             padding: 20px 30px;
         }
 
-        .spl-weather-block-settings-navigation ul {
+        .spl-weather-admin-dashboard-nav ul {
             padding: 0 30px;
+            flex-wrap: wrap;
         }
     }
 
