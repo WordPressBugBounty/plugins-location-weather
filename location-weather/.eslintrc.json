@@ -1,8 +1,0 @@
-{
-	"extends": [ "wordpress", "plugin:@wordpress/eslint-plugin/recommended" ],
-	"rules": {
-		// You can override or add custom rules here
-		"parser": "babel-eslint"
-	},
-	"plugins": [ "wordpress" ]
-}
