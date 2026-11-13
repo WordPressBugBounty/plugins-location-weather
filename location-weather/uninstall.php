@@ -59,6 +59,8 @@ function sp_lw_delete_plugin_data() {
 	// Delete blocks visibility options.
 	delete_option( 'splw_blocks_visibility_options' );
 	delete_site_option( 'splw_blocks_visibility_options' );
+	// Delete BFCM notice dismissed flag.
+	delete_option( 'shapedplugin_bfcm_2026_dismissed' );
 
 	// Delete weather post type.
 	$lw_posts = get_posts(

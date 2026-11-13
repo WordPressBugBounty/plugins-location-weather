@@ -128,29 +128,6 @@
     background-repeat: no-repeat;
 }
 
-/* Admin offer banner */
-#shapedplugin-offer-banner {
-    padding: 0;
-    border: 0;
-    line-height: 0;
-    background: transparent;
-}
-
-#shapedplugin-offer-banner a:focus {
-    outline: 0;
-    box-shadow: none;
-}
-
-#shapedplugin-offer-banner .notice-dismiss:focus {
-    outline: 0;
-    box-shadow: none;
-}
-
-#shapedplugin-offer-banner button.shapedplugin-offer-banner-dismiss:before {
-    color: #fff;
-    font-size: 22px;
-}
-
 /* Footer Styles */
 .splw-footer-container {
     display: flex;

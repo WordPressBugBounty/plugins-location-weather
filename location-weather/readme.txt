@@ -3,7 +3,7 @@ Contributors: shapedplugin, khalilu, rubel_miah, shamimmiashuhagh
 Tags: weather, weather forecast, weather widget, air quality, weather block
 Requires at least: 5.9.0
 Tested up to: 7.1
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -383,6 +383,10 @@ Both work great. **OpenWeatherMap** provides global coverage and detailed data, 
 
 
 == Changelog ==
+
+= Version 3.1.1 - Nov 13, 2026 =
+* New: A dismissible Black Friday / Cyber Monday offer notice.
+* Tested: WordPress 7.1.3 compatibility.
 
 = Version 3.1.0 - Oct 20, 2026 =
 * New: The WP Bakery Page Builder Addon to display saved weather templates.

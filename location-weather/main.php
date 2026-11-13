@@ -13,7 +13,7 @@
  * Plugin URI:        https://locationweather.io/?ref=1
  * Author:            ShapedPlugin LLC
  * Author URI:        https://shapedplugin.com/
- * Version:           3.1.0
+ * Version:           3.1.1
  * Requires at least: 5.9.0
  * Requires PHP:      7.4
  * License:           GPL v2 or later
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'LOCATION_WEATHER_FILE', __FILE__ );
 define( 'LOCATION_WEATHER_URL', plugins_url( '', LOCATION_WEATHER_FILE ) );
 define( 'LOCATION_WEATHER_ASSETS', LOCATION_WEATHER_URL . '/assets' );
-define( 'LOCATION_WEATHER_VERSION', '3.1.0' );
+define( 'LOCATION_WEATHER_VERSION', '3.1.1' );
 define( 'LOCATION_WEATHER_CRISP_WEBSITE_ID', '3770a55e-947f-424d-87b8-d93a86f2cd7b' );
 
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -56,7 +56,7 @@ final class Location_Weather {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.0';
+	public $version = '3.1.1';
 
 	/**
 	 * The unique slug of this plugin.
@@ -439,13 +439,22 @@ if ( ! function_exists( 'sp_location_weather' ) ) {
  * @return \Location_Weather
  */
 function location_weather() {
-	if ( ! defined( 'SHAPEDPLIUGIN_OFFER_BANNER_LOADED' ) ) {
-		define( 'SHAPEDPLIUGIN_OFFER_BANNER_LOADED', true );
-
+	if ( is_admin() ) {
 		/**
-		 * The file is responsible for generating admin offer banner.
+		 * Shared ShapedPlugin BFCM notice. Only one notice renders even when
+		 * several ShapedPlugin free plugins are active.
 		 */
-		ShapedPlugin\Weather\Admin\ShapedPlugin_Offer_Banner::instance();
+		require_once __DIR__ . '/includes/Admin/shapedplugin-bfcm-notice.php';
+
+		ShapedPlugin_BFCM_Notice_2026::register(
+			array(
+				'slug'       => 'location-weather',
+				'name'       => 'Location Weather Pro',
+				'image'      => LOCATION_WEATHER_ASSETS . '/images/offer-banner/bfcm-notice-2026.webp',
+				'link'       => 'https://locationweather.io/pricing/?utm_source=dashboard&utm_medium=lw_dealbutton&utm_campaign=bfcm26',
+				'post_types' => array( 'location_weather' ),
+			)
+		);
 	}
 
 	return Location_Weather::init();
