@@ -13,7 +13,7 @@
  * Plugin URI:        https://locationweather.io/?ref=1
  * Author:            ShapedPlugin LLC
  * Author URI:        https://shapedplugin.com/
- * Version:           3.1.1
+ * Version:           3.1.2
  * Requires at least: 5.9.0
  * Requires PHP:      7.4
  * License:           GPL v2 or later
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'LOCATION_WEATHER_FILE', __FILE__ );
 define( 'LOCATION_WEATHER_URL', plugins_url( '', LOCATION_WEATHER_FILE ) );
 define( 'LOCATION_WEATHER_ASSETS', LOCATION_WEATHER_URL . '/assets' );
-define( 'LOCATION_WEATHER_VERSION', '3.1.1' );
+define( 'LOCATION_WEATHER_VERSION', '3.1.2' );
 define( 'LOCATION_WEATHER_CRISP_WEBSITE_ID', '3770a55e-947f-424d-87b8-d93a86f2cd7b' );
 
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -56,7 +56,7 @@ final class Location_Weather {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.1';
+	public $version = '3.1.2';
 
 	/**
 	 * The unique slug of this plugin.

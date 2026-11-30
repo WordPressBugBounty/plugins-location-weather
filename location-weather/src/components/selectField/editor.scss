@@ -12,4 +12,20 @@
       align-items: center;
     }
   }
+
+  // Remove the focus ring / box-shadow shown after a value is selected.
+  .spl-weather-select-field .custom-select-control {
+    .components-select-control__input:focus,
+    .components-select-control__input:focus-visible {
+      box-shadow: none;
+      outline: none;
+    }
+
+    .components-input-control__container:focus-within
+      .components-input-control__backdrop {
+      box-shadow: none;
+      outline: none;
+      border-color: #949494;
+    }
+  }
 }

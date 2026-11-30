@@ -1,4 +1,8 @@
 .splw-shortcode-portal {
+	// Match the core editor sidebar width so the panel's content cannot widen the sidebar.
+	width: 280px;
+	max-width: 100%;
+	box-sizing: border-box;
 	background: #fff;
 	border-bottom: 1px solid #ccc;
 }

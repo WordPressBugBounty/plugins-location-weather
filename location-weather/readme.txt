@@ -2,8 +2,9 @@
 Contributors: shapedplugin, khalilu, rubel_miah, shamimmiashuhagh
 Tags: weather, weather forecast, weather widget, air quality, weather block
 Requires at least: 5.9.0
-Tested up to: 7.1
-Stable tag: 3.1.1
+Requires PHP: 7.4
+Tested up to: 7.2
+Stable tag: 3.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -383,6 +384,13 @@ Both work great. **OpenWeatherMap** provides global coverage and detailed data, 
 
 
 == Changelog ==
+
+= Version 3.1.2 - Nov 30, 2026 =
+* Fixed: Editor sidebar no longer widens when the saved-template shortcode panel is shown in WordPress 7.2.
+* Fixed: Tab labels in the block settings panel are now vertically centered in WordPress 7.2.
+* Fixed: Removed an odd border line that appeared when hovering the block settings tabs.
+* Fixed: Removed the extra focus box-shadow on select fields in the block settings panel.
+* Tested: WordPress 7.2 compatibility.
 
 = Version 3.1.1 - Nov 13, 2026 =
 * New: A dismissible Black Friday / Cyber Monday offer notice.
