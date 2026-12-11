@@ -25,6 +25,43 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Render_Blocks_Templates {
 	/**
+	 * Block template folders a block may render from.
+	 *
+	 * The blockName attribute comes from the request (block-renderer REST
+	 * route, saved post content), so it must never reach a file path unless
+	 * it is one of these folder names.
+	 *
+	 * @var string[]
+	 */
+	const BLOCK_TEMPLATES = array(
+		'vertical',
+		'horizontal',
+		'grid',
+		'tabs',
+		'table',
+		'accordion',
+		'combined',
+		'aqi-minimal',
+		'owm-map',
+		'windy-map',
+	);
+
+	/**
+	 * Returns the block name when it is a known block template folder.
+	 *
+	 * @since 3.1.3
+	 *
+	 * @param mixed $block_name Block name from block attributes.
+	 * @return string The block name, or an empty string when it is not allowed.
+	 */
+	public static function sanitize_block_name( $block_name ) {
+		if ( ! is_string( $block_name ) ) {
+			return '';
+		}
+		return in_array( $block_name, self::BLOCK_TEMPLATES, true ) ? $block_name : '';
+	}
+
+	/**
 	 * Gets the icon folder name based on the type.
 	 *
 	 * @param string $weather_icon The icon set type.
@@ -61,10 +98,22 @@ class Render_Blocks_Templates {
 		$template_folder   = $is_main_template ? '' : 'template-parts/';
 		$selected_template = $main_url . $template_folder . $template;
 
-		if ( $template && file_exists( $selected_template ) ) {
-			return $selected_template;
+		if ( ! is_string( $template ) || '' === $template || false !== strpos( $template, '..' ) || false !== strpos( $template, "\0" ) ) {
+			return '';
 		}
-		return '';
+
+		// The resolved file must stay inside the templates folder.
+		$base_dir = realpath( $main_url );
+		$real     = realpath( $selected_template );
+		if ( false === $base_dir || false === $real || ! is_file( $real ) ) {
+			return '';
+		}
+		// Normalize separators so the containment check also holds on Windows.
+		$base_dir = trailingslashit( wp_normalize_path( $base_dir ) );
+		if ( 0 !== strpos( wp_normalize_path( $real ), $base_dir ) ) {
+			return '';
+		}
+		return $real;
 	}
 
 
@@ -84,7 +133,10 @@ class Render_Blocks_Templates {
 	 * @return string Block content.
 	 */
 	public function render_weather_block_template( $attributes, $content ) {
-		$block_name           = $attributes['blockName'];
+		$block_name = self::sanitize_block_name( $attributes['blockName'] ?? '' );
+		if ( '' === $block_name ) {
+			return '';
+		}
 		$template             = $attributes['template'];
 		$unique_id            = $attributes['uniqueId'];
 		$align                = $attributes['align'];
@@ -123,7 +175,12 @@ class Render_Blocks_Templates {
 			<?php
 			require self::block_template_renderer( 'preloader.php' );
 			?>
-			<?php require self::block_template_renderer( $block_name . '/render.php', true ); ?>
+			<?php
+			$block_template_file = self::block_template_renderer( $block_name . '/render.php', true );
+			if ( $block_template_file ) {
+				require $block_template_file;
+			}
+			?>
 		</div>
 			<?php
 		}
