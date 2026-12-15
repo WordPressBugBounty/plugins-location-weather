@@ -342,6 +342,13 @@ class Splw_Blocks_Page_Wrapper {
 				$existing_options = array();
 			}
 
+			// Custom JS is printed on every page with a weather widget. Only users trusted with
+			// unfiltered HTML may change it: a site administrator on multisite, or any admin
+			// under DISALLOW_UNFILTERED_HTML, keeps the stored value.
+			if ( ! current_user_can( 'unfiltered_html' ) ) {
+				unset( $options['splw_custom_js'] );
+			}
+
 			// Merge new values over old ones.
 			$merged_options = array_merge( $existing_options, $options );
 
@@ -874,6 +881,10 @@ class Splw_Blocks_Page_Wrapper {
 	 * @return void
 	 */
 	public function splw_submit_user_consent() {
+		// Runs on init for every request: only site managers may change the data-sharing choice.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 		// Handle POST action for the notice buttons.
 		if (
 			isset( $_POST['splw_anonymous_data_action'] ) && check_admin_referer( 'splw_anonymous_data_action', 'splw_anonymous_data_nonce' )

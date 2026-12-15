@@ -81,6 +81,11 @@ if ( ! function_exists( 'splwt_export' ) ) {
 			die( esc_html__( 'Error: Invalid key.', 'location-weather' ) );
 		}
 
+		// The backup actions only handle the plugin's own settings option, never an arbitrary one.
+		if ( 'location_weather_settings' !== $unique ) {
+			die( esc_html__( 'Error: Invalid key.', 'location-weather' ) );
+		}
+
 		// Export.
 		header( 'Content-Type: application/json' );
 		header( 'Content-disposition: attachment; filename=backup-' . gmdate( 'd-m-Y' ) . '.json' );
@@ -122,6 +127,11 @@ if ( ! function_exists( 'splwt_import_ajax' ) ) {
 			wp_send_json_error( array( 'error' => esc_html__( 'Error: The response is not a valid JSON response.', 'location-weather' ) ) );
 		}
 
+		// The backup actions only handle the plugin's own settings option, never an arbitrary one.
+		if ( 'location_weather_settings' !== $unique ) {
+			wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid key.', 'location-weather' ) ), 403 );
+		}
+
 		// Success.
 		update_option( $unique, $data );
 
@@ -147,6 +157,11 @@ if ( ! function_exists( 'splwt_reset_ajax' ) ) {
 
 		if ( ! wp_verify_nonce( $nonce, 'splwt_backup_nonce' ) ) {
 			wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ) ) );
+		}
+
+		// The backup actions only handle the plugin's own settings option, never an arbitrary one.
+		if ( 'location_weather_settings' !== $unique ) {
+			wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid key.', 'location-weather' ) ), 403 );
 		}
 
 		// Success.
@@ -232,6 +247,12 @@ if ( ! function_exists( 'splwt_chosen_ajax' ) ) {
 
 		if ( ! current_user_can( $capability ) ) {
 			wp_send_json_error( array( 'error' => esc_html__( 'Error: You do not have permission to do that.', 'location-weather' ) ) );
+		}
+
+		// field_data() passes any other type to call_user_func(), so only its own data types are accepted here.
+		$allowed_types = array( 'page', 'pages', 'post', 'posts', 'category', 'categories', 'tag', 'tags', 'menu', 'menus', 'user', 'users', 'sidebar', 'sidebars', 'role', 'roles', 'post_type', 'post_types', 'location_weather' );
+		if ( ! in_array( $type, $allowed_types, true ) ) {
+			wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid type.', 'location-weather' ) ) );
 		}
 
 		// Success.

@@ -13,7 +13,7 @@
  * Plugin URI:        https://locationweather.io/?ref=1
  * Author:            ShapedPlugin LLC
  * Author URI:        https://shapedplugin.com/
- * Version:           3.1.3
+ * Version:           3.1.4
  * Requires at least: 5.9.0
  * Requires PHP:      7.4
  * License:           GPL v2 or later
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'LOCATION_WEATHER_FILE', __FILE__ );
 define( 'LOCATION_WEATHER_URL', plugins_url( '', LOCATION_WEATHER_FILE ) );
 define( 'LOCATION_WEATHER_ASSETS', LOCATION_WEATHER_URL . '/assets' );
-define( 'LOCATION_WEATHER_VERSION', '3.1.3' );
+define( 'LOCATION_WEATHER_VERSION', '3.1.4' );
 define( 'LOCATION_WEATHER_CRISP_WEBSITE_ID', '3770a55e-947f-424d-87b8-d93a86f2cd7b' );
 
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -56,7 +56,7 @@ final class Location_Weather {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.3';
+	public $version = '3.1.4';
 
 	/**
 	 * The unique slug of this plugin.
@@ -206,7 +206,18 @@ final class Location_Weather {
 		if ( ! wp_verify_nonce( $nonce, 'splw_nonce' ) ) {
 			wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ) ), 401 );
 		}
-		$arguments['id'] = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : null;
+		$shortcode_id = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
+
+		// This action is open to logged-out visitors, so it only renders weather shortcodes
+		// the visitor could see on the site: published and not password protected. Users who
+		// can edit the shortcode still get drafts, for previews.
+		if ( ! $shortcode_id
+			|| ( ( 'publish' !== get_post_status( $shortcode_id ) || post_password_required( $shortcode_id ) )
+				&& ! current_user_can( 'edit_post', $shortcode_id ) )
+		) {
+			wp_die();
+		}
+		$arguments['id'] = $shortcode_id;
 
 		$shortcode = new ShapedPlugin\Weather\Frontend\Shortcode();
 		echo $shortcode->render_shortcode( $arguments ); // phpcs:ignore

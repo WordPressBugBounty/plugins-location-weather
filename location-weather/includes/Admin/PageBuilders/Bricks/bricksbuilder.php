@@ -289,8 +289,8 @@ class SP_LW_Bricks_Weather_Element extends \Bricks\Element {
 		}
 
 		// Get template post.
-		$template_post = get_post( $template_id );
-		if ( ! $template_post || 'publish' !== $template_post->post_status ) {
+		$template_post = splw_get_renderable_saved_template( $template_id );
+		if ( ! $template_post ) {
 			echo '<div style="
 				text-align: center;
 				padding: 20px;

@@ -4,7 +4,7 @@ Tags: weather, weather forecast, weather widget, air quality, weather block
 Requires at least: 5.9.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 3.1.3
+Stable tag: 3.1.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -384,6 +384,15 @@ Both work great. **OpenWeatherMap** provides global coverage and detailed data, 
 
 
 == Changelog ==
+
+= Version 3.1.4 - Dec 14, 2026 =
+* Fixed: A missing authorization check in the block CSS save endpoint. Users can now only save or delete block CSS for posts they are allowed to edit, and site-wide widget and template CSS needs the theme options capability.
+* Fixed: A stored cross-site scripting issue in the carousel layouts. Carousel options from block data are no longer turned into HTML.
+* Fixed: The saved template shortcode and page builder modules now render only published, non-password-protected weather templates.
+* Fixed: The logged-out weather widget reload now renders only published weather shortcodes and uses the cache, so it no longer makes live API calls on every request.
+* Fixed: Changing the Custom JS setting now needs the unfiltered_html capability.
+* Fixed: Only site administrators can now change the anonymous data-sharing choice.
+* Fixed: The shortcode block now casts the shortcode ID to a number, so extra shortcode attributes cannot be added through it.
 
 = Version 3.1.3 - Dec 11, 2026 =
 * Fixed: A Local File Inclusion issue in the weather block renderer. The block name is now limited to the plugin's own templates and template paths are checked to stay inside the plugin's templates folder.

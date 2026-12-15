@@ -430,6 +430,13 @@ if ( ! class_exists( 'SPLWT_Options' ) ) {
 									// Custom CSS/JS.
 									case 'splw_custom_css':
 									case 'splw_custom_js':
+										// Custom JS runs for every visitor: keep the stored value unless the user may post unfiltered HTML.
+										if ( 'splw_custom_js' === $sub_key && ! current_user_can( 'unfiltered_html' ) ) {
+											$stored_settings = get_option( 'location_weather_settings', array() );
+
+											$sanitized['location_weather_settings'][ $sub_key ] = is_array( $stored_settings ) && isset( $stored_settings['splw_custom_js'] ) ? $stored_settings['splw_custom_js'] : '';
+											break;
+										}
 										$sanitized['location_weather_settings'][ $sub_key ] = wp_strip_all_tags( $sub_val );
 										break;
 

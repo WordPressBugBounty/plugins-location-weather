@@ -229,11 +229,11 @@ if ( ! class_exists( 'LW_Saved_Templates' ) ) {
 				// return '[location_weather id="' . $id . '"]';
 				// }
 
-				$content_post = get_post( $id );
-				$post_status  = isset( $content_post ) ? $content_post->post_status : '';
+				// Only a published, unprotected saved template may be printed here.
+				$content_post = splw_get_renderable_saved_template( $id );
 
-				if ( 'publish' === $post_status ) {
-					$content .= $content_post ? $content_post->post_content : null;
+				if ( $content_post ) {
+					$content .= $content_post->post_content;
 					$content  = do_blocks( $content );
 					$content  = do_shortcode( $content );
 					$content  = str_replace( ']]>', ']]&gt;', $content );

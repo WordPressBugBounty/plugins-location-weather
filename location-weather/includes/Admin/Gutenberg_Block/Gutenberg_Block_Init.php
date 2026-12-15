@@ -167,15 +167,18 @@ class Gutenberg_Block_Init {
 	 * @return string
 	 */
 	public function sp_location_weather_render_shortcode( $attributes ) {
-		$class_name = '';
+		// The id goes into a shortcode string: cast it so a crafted value cannot add shortcode attributes.
+		$attributes['shortcode'] = absint( $attributes['shortcode'] ?? 0 );
+		$attributes['is_admin']  = ! empty( $attributes['is_admin'] );
+		$class_name              = '';
 		if ( ! empty( $attributes['className'] ) ) {
 			$class_name = 'class="' . esc_attr( $attributes['className'] ) . '"';
 		}
 
 		if ( ! $attributes['is_admin'] ) {
-			return '<div ' . $class_name . '>' . do_shortcode( '[location-weather id="' . sanitize_text_field( $attributes['shortcode'] ) . '"]' ) . '</div>';
+			return '<div ' . $class_name . '>' . do_shortcode( '[location-weather id="' . $attributes['shortcode'] . '"]' ) . '</div>';
 		}
 
-		return '<div id="' . uniqid() . '" ' . $class_name . ' >' . do_shortcode( '[location-weather id="' . sanitize_text_field( $attributes['shortcode'] ) . '" is_admin="' . esc_attr( $attributes['is_admin'] ) . '"]' ) . '</div>';
+		return '<div id="' . uniqid() . '" ' . $class_name . ' >' . do_shortcode( '[location-weather id="' . $attributes['shortcode'] . '" is_admin="1"]' ) . '</div>';
 	}
 }

@@ -81,6 +81,17 @@ class Manage_Dynamic_CSS {
 		 * Handle widget-based CSS.
 		 */
 		if ( ! empty( $widget_id ) ) {
+			// Widget CSS is site-wide, so only users who can manage theme options may change it.
+			if ( ! current_user_can( 'edit_theme_options' ) ) {
+				return new \WP_REST_Response(
+					array(
+						'success' => false,
+						'message' => __( 'You are not allowed to change this CSS.', 'location-weather' ),
+					),
+					403
+				);
+			}
+
 			$storage_key = '_spl_weather_widget_' . $widget_id;
 			$font_key    = '_spl_weather_fonts_widget_' . $widget_id;
 
@@ -104,6 +115,17 @@ class Manage_Dynamic_CSS {
 		 * Handle template & template-part CSS.
 		 */
 		if ( ( 'wp_template' === $post_id || 'wp_template_part' === $post_id ) && 'wp_block' !== $block_type ) {
+			// Template CSS is site-wide, so only users who can manage theme options may change it.
+			if ( ! current_user_can( 'edit_theme_options' ) ) {
+				return new \WP_REST_Response(
+					array(
+						'success' => false,
+						'message' => __( 'You are not allowed to change this CSS.', 'location-weather' ),
+					),
+					403
+				);
+			}
+
 			$storage_key = '_spl_weather_template_' . $theme . $slug;
 			$font_key    = '_spl_weather_fonts_template_' . $theme . $slug;
 
@@ -123,6 +145,34 @@ class Manage_Dynamic_CSS {
 			);
 		}
 
+		// Reusable block handling: CSS is stored against the referenced wp_block post.
+		if ( 'wp_block' === $block_type ) {
+			$post_id = $block_ref_id;
+		}
+
+		// Validate post ID. Every branch below (save, delete and preview) acts on this post.
+		if ( ! is_numeric( $post_id ) || (int) $post_id <= 0 ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Invalid post ID.', 'location-weather' ),
+				),
+				400
+			);
+		}
+		$post_id = (int) $post_id;
+
+		// Ensure the current user is allowed to edit this specific post before changing its CSS.
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'You are not allowed to change CSS for this post.', 'location-weather' ),
+				),
+				403
+			);
+		}
+
 		// Store CSS & fonts in file and post-meta.
 		if ( ! empty( $block_css ) ) {
 			// Preview mode (transient).
@@ -134,33 +184,6 @@ class Manage_Dynamic_CSS {
 						'success' => true,
 						'message' => __( 'Preview CSS saved temporarily.', 'location-weather' ),
 					)
-				);
-			}
-
-			// Reusable block handling.
-			if ( 'wp_block' === $block_type ) {
-				$post_id = $block_ref_id;
-			}
-
-			// Validate post ID.
-			if ( ! is_numeric( $post_id ) ) {
-				return new \WP_REST_Response(
-					array(
-						'success' => false,
-						'message' => __( 'Invalid post ID.', 'location-weather' ),
-					),
-					400
-				);
-			}
-
-			// Ensure the current user is allowed to edit this specific post before storing CSS against it.
-			if ( ! current_user_can( 'edit_post', (int) $post_id ) ) {
-				return new \WP_REST_Response(
-					array(
-						'success' => false,
-						'message' => __( 'You are not allowed to save CSS for this post.', 'location-weather' ),
-					),
-					403
 				);
 			}
 
@@ -207,10 +230,6 @@ class Manage_Dynamic_CSS {
 			/**
 			 * Delete CSS & fonts when no blocks exist.
 			 */
-			if ( 'wp_block' === $block_type ) {
-				$post_id = $block_ref_id;
-			}
-
 			// Delete saved transients for preview page.
 			if ( $is_preview ) {
 				delete_transient( '_spl_weather_preview_' . $post_id );

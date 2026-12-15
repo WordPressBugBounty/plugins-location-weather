@@ -273,8 +273,8 @@ function splw_wpbakery_render_element( $atts, $content = null ) {
 	}
 
 	// Check if template exists and is published.
-	$template_post = get_post( $template_id );
-	if ( ! $template_post || 'publish' !== $template_post->post_status ) {
+	$template_post = splw_get_renderable_saved_template( $template_id );
+	if ( ! $template_post ) {
 		return '<div style="
 			text-align: center;
 			padding: 20px;

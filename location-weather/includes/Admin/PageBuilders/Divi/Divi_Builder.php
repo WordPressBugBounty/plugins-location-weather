@@ -150,8 +150,8 @@ function splw_template_divi_modules() {
 			}
 
 			// Get template post.
-			$template_post = get_post( $template_id );
-			if ( ! $template_post || 'publish' !== $template_post->post_status ) {
+			$template_post = splw_get_renderable_saved_template( $template_id );
+			if ( ! $template_post ) {
 				return '<div style="
 					text-align: center;
 					padding: 20px;

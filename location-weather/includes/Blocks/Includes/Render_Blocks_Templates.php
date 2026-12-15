@@ -62,6 +62,25 @@ class Render_Blocks_Templates {
 	}
 
 	/**
+	 * Returns a block uniqueId that is safe to use as an HTML id and inside a CSS selector.
+	 *
+	 * The editor only ever generates ids such as "spl-weather-tabs-1a2b3c", but the
+	 * attribute is stored in post content, so a contributor can set any value. Templates
+	 * build Swiper navigation selectors from it ('#' . $unique_id . ' .nav'), and Swiper
+	 * parses selector strings as HTML, so anything beyond letters, digits, '-' and '_'
+	 * is removed here.
+	 *
+	 * @since 3.1.4
+	 *
+	 * @param mixed $unique_id Block uniqueId attribute.
+	 * @return string Sanitized id, or a generated one when nothing usable remains.
+	 */
+	public static function sanitize_unique_id( $unique_id ) {
+		$unique_id = is_string( $unique_id ) ? preg_replace( '/[^A-Za-z0-9_-]/', '', $unique_id ) : '';
+		return '' !== $unique_id ? $unique_id : wp_unique_id( 'spl-weather-block-' );
+	}
+
+	/**
 	 * Gets the icon folder name based on the type.
 	 *
 	 * @param string $weather_icon The icon set type.
@@ -138,10 +157,13 @@ class Render_Blocks_Templates {
 			return '';
 		}
 		$template             = $attributes['template'];
-		$unique_id            = $attributes['uniqueId'];
+		$unique_id            = self::sanitize_unique_id( $attributes['uniqueId'] ?? '' );
 		$align                = $attributes['align'];
 		$custom_class         = $attributes['customClassName'] ?? '';
 		$location_auto_detect = false;
+
+		// Included templates read the attribute directly as well.
+		$attributes['uniqueId'] = $unique_id;
 		// include api data file.
 		include LOCATION_WEATHER_TEMPLATE_PATH . 'Blocks/Includes/weather-api-data.php';
 

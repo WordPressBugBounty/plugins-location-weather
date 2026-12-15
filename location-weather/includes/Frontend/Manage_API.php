@@ -394,6 +394,27 @@ class Manage_API {
 	}
 
 	/**
+	 * Whether this request must bypass the weather transients.
+	 *
+	 * Admin screens and editor previews always fetch fresh data. admin-ajax.php also counts
+	 * as admin, but the splw_ajax_location_weather action re-renders shortcodes for
+	 * logged-out visitors, so it must use the cache: otherwise every anonymous request
+	 * makes live API calls on the site's key and drains its quota.
+	 *
+	 * @since 3.1.4
+	 *
+	 * @return bool
+	 */
+	private static function skip_transient_cache() {
+		if ( ! is_admin() ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check; the handler verifies its own nonce.
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		return ! ( wp_doing_ajax() && 'splw_ajax_location_weather' === $action );
+	}
+
+	/**
 	 * Custom set transient
 	 *
 	 * @param  mixed $cache_key Key.
@@ -402,7 +423,7 @@ class Manage_API {
 	 */
 	public static function splw_set_transient( $cache_key, $cache_data ) {
 		$cache_expire_time = apply_filters( 'sp_open_weather_api_cache_time', 600 ); // 10 minutes
-		if ( ! is_admin() ) {
+		if ( ! self::skip_transient_cache() ) {
 			if ( is_multisite() ) {
 				$cache_key = $cache_key . '_' . get_current_blog_id();
 				set_site_transient( $cache_key, $cache_data, $cache_expire_time );
@@ -419,7 +440,7 @@ class Manage_API {
 	 * @return content
 	 */
 	public static function splw_get_transient( $cache_key ) {
-		if ( is_admin() ) {
+		if ( self::skip_transient_cache() ) {
 			return false;
 		}
 

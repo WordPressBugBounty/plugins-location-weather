@@ -206,6 +206,144 @@ function initializedForecastDataToggle( block ) {
 	}
 }
 
+// Swiper reads its options from the data-weather-carousel attribute. Post
+// content can carry that attribute too, and Swiper turns selector and class
+// strings into HTML, so only the options the plugin's templates emit are
+// passed on, as plain numbers and booleans, and the navigation buttons are
+// looked up here inside the block instead of being handed to Swiper as
+// selector strings.
+function splwSwiperNumber( value ) {
+	const number =
+		typeof value === 'string' && value.trim() !== ''
+			? Number( value )
+			: value;
+	return typeof number === 'number' && Number.isFinite( number )
+		? number
+		: undefined;
+}
+
+function splwSwiperBool( value ) {
+	if ( typeof value === 'boolean' ) {
+		return value;
+	}
+	if ( value === 'true' || value === 1 || value === '1' ) {
+		return true;
+	}
+	if ( value === 'false' || value === 0 || value === '0' || value === '' ) {
+		return false;
+	}
+	return undefined;
+}
+
+function splwSwiperSlidesPerView( value ) {
+	return value === 'auto' ? 'auto' : splwSwiperNumber( value );
+}
+
+function splwSwiperNavElement( selector, containerEl, block ) {
+	if ( typeof selector !== 'string' ) {
+		return null;
+	}
+	// Templates pass '#<uniqueId> .<class>' or '.<class>'; only the trailing
+	// class name is used, and only after it has been checked.
+	const match = /\.([A-Za-z0-9_-]+)$/.exec( selector.trim() );
+	if ( ! match ) {
+		return null;
+	}
+	const className = '.' + match[ 1 ];
+	// Same order Swiper uses for its own selectors: the carousel's own button
+	// first, then a single match next to it, then the first one in the block.
+	const inContainer = containerEl.querySelectorAll( className );
+	if ( inContainer.length === 1 ) {
+		return inContainer[ 0 ];
+	}
+	const parent = containerEl.parentElement;
+	const inParent = parent ? parent.querySelectorAll( className ) : [];
+	if ( inParent.length === 1 ) {
+		return inParent[ 0 ];
+	}
+	return block.querySelector( className );
+}
+
+function splwSwiperSafeOptions( raw, containerEl, block ) {
+	const options = {};
+	if ( ! raw || typeof raw !== 'object' ) {
+		return options;
+	}
+	[ 'loop', 'freeMode', 'centeredSlides' ].forEach( ( key ) => {
+		const value = splwSwiperBool( raw[ key ] );
+		if ( value !== undefined ) {
+			options[ key ] = value;
+		}
+	} );
+	[ 'speed', 'spaceBetween', 'slidesPerGroup' ].forEach( ( key ) => {
+		const value = splwSwiperNumber( raw[ key ] );
+		if ( value !== undefined ) {
+			options[ key ] = value;
+		}
+	} );
+	const slidesPerView = splwSwiperSlidesPerView( raw.slidesPerView );
+	if ( slidesPerView !== undefined ) {
+		options.slidesPerView = slidesPerView;
+	}
+	if ( raw.autoplay && typeof raw.autoplay === 'object' ) {
+		const delay = splwSwiperNumber( raw.autoplay.delay );
+		options.autoplay = {
+			delay: delay !== undefined ? delay : 3000,
+			pauseOnMouseEnter:
+				splwSwiperBool( raw.autoplay.pauseOnMouseEnter ) === true,
+			disableOnInteraction:
+				splwSwiperBool( raw.autoplay.disableOnInteraction ) === true,
+		};
+	} else if ( raw.autoplay !== undefined ) {
+		options.autoplay = false;
+	}
+	if ( raw.grid && typeof raw.grid === 'object' ) {
+		const rows = splwSwiperNumber( raw.grid.rows );
+		options.grid = {
+			rows: rows !== undefined ? rows : 1,
+			fill: raw.grid.fill === 'column' ? 'column' : 'row',
+		};
+	}
+	if ( raw.navigation && typeof raw.navigation === 'object' ) {
+		const prevEl = splwSwiperNavElement(
+			raw.navigation.prevEl,
+			containerEl,
+			block
+		);
+		const nextEl = splwSwiperNavElement(
+			raw.navigation.nextEl,
+			containerEl,
+			block
+		);
+		options.navigation = prevEl || nextEl ? { prevEl, nextEl } : false;
+	} else if ( raw.navigation !== undefined ) {
+		options.navigation = false;
+	}
+	if ( raw.breakpoints && typeof raw.breakpoints === 'object' ) {
+		const breakpoints = {};
+		Object.keys( raw.breakpoints ).forEach( ( width ) => {
+			const point = raw.breakpoints[ width ];
+			if ( ! /^\d+$/.test( width ) || ! point || typeof point !== 'object' ) {
+				return;
+			}
+			const safePoint = {};
+			const perView = splwSwiperSlidesPerView( point.slidesPerView );
+			if ( perView !== undefined ) {
+				safePoint.slidesPerView = perView;
+			}
+			[ 'slidesPerGroup', 'spaceBetween' ].forEach( ( key ) => {
+				const value = splwSwiperNumber( point[ key ] );
+				if ( value !== undefined ) {
+					safePoint[ key ] = value;
+				}
+			} );
+			breakpoints[ width ] = safePoint;
+		} );
+		options.breakpoints = breakpoints;
+	}
+	return options;
+}
+
 function splwSwiperInit( block ) {
 	// swiper js.
 	const allSwiper = block.querySelectorAll( '.spl-weather-swiper' );
@@ -215,16 +353,19 @@ function splwSwiperInit( block ) {
 				'data-weather-carousel'
 			);
 
-			let swiperOptions = {};
+			let parsedOptions = {};
 
 			try {
-				swiperOptions = JSON.parse( optionsAttr );
+				parsedOptions = JSON.parse( optionsAttr );
 			} catch ( err ) {
 				console.error( 'Invalid Swiper options JSON', err );
 				return;
 			}
 			// Initialized Swiper.
-			const swiper = new Swiper( containerEl, swiperOptions );
+			const swiper = new Swiper(
+				containerEl,
+				splwSwiperSafeOptions( parsedOptions, containerEl, block )
+			);
 		} );
 	}
 }
