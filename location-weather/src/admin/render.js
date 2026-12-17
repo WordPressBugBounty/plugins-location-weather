@@ -15,22 +15,7 @@ import SavedTemplates from './pages/saved-templates';
 import Integrations from './pages/integrations';
 import useIntegrationsOptions from './hooks/useIntegrationsOptions';
 import { OurPluginsIcon } from './icons';
-
-// Inject Crisp chat script
-const initCrispChat = () => {
-	if ( window.$crisp ) {
-		return;
-	}
-	window.$crisp = [];
-	window.CRISP_WEBSITE_ID = splw_admin_settings_localize?.crisp_website_id || "";
-	( function () {
-		const d = document;
-		const s = d.createElement( "script" );
-		s.src = "https://client.crisp.chat/l.js";
-		s.async = 1;
-		d.getElementsByTagName( "head" )[ 0 ].appendChild( s );
-	}() );
-};
+import SupportChat from './dashboard-parts/supportChat';
 
 // Function to update the active state of sidebar menu items.
 const updateSidebarActive = ( pageName ) => {
@@ -105,11 +90,6 @@ const Render = () => {
 	};
 	// Update Sidebar active menu based on hash link.
 	updateSidebarActive( hashValue );
-
-	// Initialize Crisp chat
-	useEffect( () => {
-		initCrispChat();
-	}, [] );
 
 	// Fetch block settings data from API.
 	const [ options, setOptions ] = useBlockOptions();
@@ -256,6 +236,9 @@ const Render = () => {
 			</div>
 			{ /* Render footer except about us page */ }
 			{/* { page && page !== 'our_plugins' && <Footer /> } */}
+
+			{ /* Live chat: Crisp loads only after the user clicks the button. */ }
+			<SupportChat />
 
 			{ /* React Hot Toast Container for notifications */ }
 			<Toaster

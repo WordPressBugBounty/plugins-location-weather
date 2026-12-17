@@ -38,11 +38,16 @@ const Edit = ( { attributes, setAttributes } ) => {
 					</span>
 				</div>
 				{ shortCodeList.length > 0 ? (
-					<DynamicShortcodeInput
-						attributes={ attributes }
-						shortCodeList={ shortCodeList }
-						shortcodeUpdate={ shortcodeUpdate }
-					/>
+					<>
+						<div className="components-placeholder__instructions">
+							{ __( 'Select a shortcode', 'location-weather' ) }
+						</div>
+						<DynamicShortcodeInput
+							attributes={ attributes }
+							shortCodeList={ shortCodeList }
+							shortcodeUpdate={ shortcodeUpdate }
+						/>
+					</>
 				) : (
 					<div className="components-placeholder__instructions">
 						{ escapeHTML(

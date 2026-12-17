@@ -396,12 +396,15 @@ class Manage_API {
 	/**
 	 * Whether this request must bypass the weather transients.
 	 *
-	 * Admin screens and editor previews always fetch fresh data. admin-ajax.php also counts
-	 * as admin, but the splw_ajax_location_weather action re-renders shortcodes for
-	 * logged-out visitors, so it must use the cache: otherwise every anonymous request
-	 * makes live API calls on the site's key and drains its quota.
+	 * Admin screens fetch fresh data. admin-ajax.php also counts as admin, but two actions
+	 * must use the cache: splw_ajax_location_weather re-renders shortcodes for logged-out
+	 * visitors, and splw_ajax_block_data renders the block editor preview on every change.
+	 * Without the cache each of those requests makes live API calls on the site's key and
+	 * drains its quota. The cache key covers every setting of the query, so changing a
+	 * setting still fetches fresh data.
 	 *
 	 * @since 3.1.4
+	 * @since 3.1.5 The block editor preview uses the cache too.
 	 *
 	 * @return bool
 	 */
@@ -411,7 +414,7 @@ class Manage_API {
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check; the handler verifies its own nonce.
 		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
-		return ! ( wp_doing_ajax() && 'splw_ajax_location_weather' === $action );
+		return ! ( wp_doing_ajax() && in_array( $action, array( 'splw_ajax_location_weather', 'splw_ajax_block_data' ), true ) );
 	}
 
 	/**

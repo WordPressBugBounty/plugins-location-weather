@@ -13,7 +13,7 @@
  * Plugin URI:        https://locationweather.io/?ref=1
  * Author:            ShapedPlugin LLC
  * Author URI:        https://shapedplugin.com/
- * Version:           3.1.4
+ * Version:           3.1.5
  * Requires at least: 5.9.0
  * Requires PHP:      7.4
  * License:           GPL v2 or later
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'LOCATION_WEATHER_FILE', __FILE__ );
 define( 'LOCATION_WEATHER_URL', plugins_url( '', LOCATION_WEATHER_FILE ) );
 define( 'LOCATION_WEATHER_ASSETS', LOCATION_WEATHER_URL . '/assets' );
-define( 'LOCATION_WEATHER_VERSION', '3.1.4' );
+define( 'LOCATION_WEATHER_VERSION', '3.1.5' );
 define( 'LOCATION_WEATHER_CRISP_WEBSITE_ID', '3770a55e-947f-424d-87b8-d93a86f2cd7b' );
 
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -56,7 +56,7 @@ final class Location_Weather {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.4';
+	public $version = '3.1.5';
 
 	/**
 	 * The unique slug of this plugin.
@@ -149,13 +149,13 @@ final class Location_Weather {
 		 *
 		 * @since 2.2.0
 		 */
-		$community_support_url = apply_filters( 'lw_support_url', 'https://shapedplugin.com/create-new-ticket/' );
+		$community_support_url = apply_filters( 'lw_support_url', 'https://wordpress.org/support/plugin/location-weather/' );
 
 		if ( plugin_basename( __DIR__ . '/main.php' ) === $file ) {
 			$row_meta = array(
-				'live_demo' => '<a href="' . esc_url( $live_demo_url ) . '" aria-label="' . esc_attr__( 'View location weather live demo', 'location-weather' ) . '" target=_blank">' . esc_html__( 'Live Demo', 'location-weather' ) . '</a>',
-				'docs'      => '<a href="' . esc_url( $docs_url ) . '" aria-label="' . esc_attr__( 'View location weather documentation', 'location-weather' ) . '" target=_blank">' . esc_html__( 'Docs', 'location-weather' ) . '</a>',
-				'support'   => '<a href="' . esc_url( $community_support_url ) . '" aria-label="' . esc_attr__( 'Visit community forums', 'location-weather' ) . '" target=_blank">' . esc_html__( 'Support', 'location-weather' ) . '</a>',
+				'live_demo' => '<a href="' . esc_url( $live_demo_url ) . '" aria-label="' . esc_attr__( 'View location weather live demo', 'location-weather' ) . '" target="_blank">' . esc_html__( 'Live Demo', 'location-weather' ) . '</a>',
+				'docs'      => '<a href="' . esc_url( $docs_url ) . '" aria-label="' . esc_attr__( 'View location weather documentation', 'location-weather' ) . '" target="_blank">' . esc_html__( 'Docs', 'location-weather' ) . '</a>',
+				'support'   => '<a href="' . esc_url( $community_support_url ) . '" aria-label="' . esc_attr__( 'Visit community forums', 'location-weather' ) . '" target="_blank">' . esc_html__( 'Support', 'location-weather' ) . '</a>',
 			);
 
 			return array_merge( $links, $row_meta );
@@ -211,10 +211,7 @@ final class Location_Weather {
 		// This action is open to logged-out visitors, so it only renders weather shortcodes
 		// the visitor could see on the site: published and not password protected. Users who
 		// can edit the shortcode still get drafts, for previews.
-		if ( ! $shortcode_id
-			|| ( ( 'publish' !== get_post_status( $shortcode_id ) || post_password_required( $shortcode_id ) )
-				&& ! current_user_can( 'edit_post', $shortcode_id ) )
-		) {
+		if ( ! location_weather_can_view_template( $shortcode_id ) ) {
 			wp_die();
 		}
 		$arguments['id'] = $shortcode_id;

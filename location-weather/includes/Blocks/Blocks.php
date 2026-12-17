@@ -181,23 +181,26 @@ class Blocks {
 	}
 
 	/**
-	 * Method splw_block_color_settings_ajax
+	 * Returns the color picker's theme and custom colors, after saving the custom colors when they are sent.
 	 *
 	 * @return void
 	 */
 	public function splw_block_color_settings_ajax() {
-		// Check user capabilities, current_user_can() is called internally.
-		location_weather_verify_capability();
+		// Every user of the block editor needs the colors.
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( __( 'Unauthorized access.', 'location-weather' ), 403 );
+		}
 		$nonce = isset( $_POST['splwBlockApiNonce'] ) ? sanitize_text_field( wp_unslash( $_POST['splwBlockApiNonce'] ) ) : '';
 
 		if ( ! wp_verify_nonce( $nonce, 'splw_block_api_nonce' ) ) {
 			return;
 		}
 
-		$query_data = isset( $_POST['colorSettingsData'] ) ? sanitize_text_field( wp_unslash( $_POST['colorSettingsData'] ) ) : array();
+		$query_data = isset( $_POST['colorSettingsData'] ) ? sanitize_text_field( wp_unslash( $_POST['colorSettingsData'] ) ) : '';
 		$query_data = json_decode( $query_data );
 
-		if ( isset( $query_data ) ) {
+		// Custom colors are site-wide, so only dashboard users save them. Other editors still get the colors.
+		if ( isset( $query_data ) && current_user_can( location_weather_dashboard_capability() ) ) {
 			update_option( 'splw_blocks_custom_colors_options', $query_data );
 		}
 
@@ -259,13 +262,28 @@ class Blocks {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'location-weather' ) ), 403 );
 		}
 
+		// Each preview can make live weather API calls on the site's key. Limit how many
+		// previews one user can request per minute so a busy editor cannot drain the quota.
+		if ( $this->block_preview_rate_limited() ) {
+			wp_send_json_success(
+				array(
+					'weather_data'  => null,
+					'forecast_data' => null,
+					'aqi_data'      => null,
+					'unit'          => null,
+					'error_message' => esc_html__( 'Too many weather preview requests. Please wait a minute; the preview updates on your next change.', 'location-weather' ),
+				)
+			);
+		}
+
 		$query_data = isset( $_POST['weatherFormData'] ) ? sanitize_text_field( wp_unslash( $_POST['weatherFormData'] ) ) : '';
 		$query_data = json_decode( $query_data );
 
 		$is_editor  = true;
 		$attributes = (array) $query_data;
 		$block_name = $attributes['blockName'] ?? 'vertical';
-		$skip_cache = true;
+		// Previews use the same 10-minute cache as the front end (see Manage_API::skip_transient_cache()).
+		$skip_cache = false;
 		include LOCATION_WEATHER_TEMPLATE_PATH . 'Blocks/Includes/weather-api-data.php';
 
 		$response = array(
@@ -273,10 +291,50 @@ class Blocks {
 			'forecast_data' => $forecast_data ?? null,
 			'aqi_data'      => $aqi_data ?? null,
 			'unit'          => $measurement_units['weather_unit'] ?? null,
-			'error_message' => $error_message,
+			// The editor renders this as HTML, and some messages come from the weather API's response.
+			'error_message' => $error_message ? wp_kses_post( $error_message ) : $error_message,
 		);
 		wp_send_json_success( $response );
 		wp_die();
+	}
+
+	/**
+	 * Count a block editor preview request for the current user and report whether the
+	 * user is over the limit for the current one-minute window.
+	 *
+	 * @since 3.1.5
+	 *
+	 * @return bool True when the request must be refused.
+	 */
+	private function block_preview_rate_limited() {
+		/**
+		 * Filters how many weather previews a user can request per minute in the block editor.
+		 *
+		 * @since 3.1.5
+		 *
+		 * @param int $limit Requests per minute. Default 60. Zero or less disables the limit.
+		 */
+		$limit = (int) apply_filters( 'splw_block_preview_rate_limit', 60 );
+		if ( $limit <= 0 ) {
+			return false;
+		}
+
+		$key    = 'splw_preview_rate_' . get_current_user_id();
+		$window = get_transient( $key );
+		if ( ! is_array( $window ) || ! isset( $window['start'], $window['count'] ) || time() - (int) $window['start'] >= MINUTE_IN_SECONDS ) {
+			$window = array(
+				'start' => time(),
+				'count' => 0,
+			);
+		}
+
+		if ( $window['count'] >= $limit ) {
+			return true;
+		}
+
+		++$window['count'];
+		set_transient( $key, $window, MINUTE_IN_SECONDS );
+		return false;
 	}
 
 	/**

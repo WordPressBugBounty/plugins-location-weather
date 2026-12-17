@@ -33,7 +33,7 @@ SPLW::createSection(
 				'type'    => 'heading',
 				'image'   => esc_url( LOCATION_WEATHER_ASSETS ) . '/images/icons/location-weather-logo.svg',
 				'after'   => '<i class="fa fa-life-ring"></i> Support',
-				'link'    => 'https://shapedplugin.com/support/',
+				'link'    => 'https://wordpress.org/support/plugin/location-weather/',
 				'class'   => 'splw-admin-header',
 				'version' => LOCATION_WEATHER_VERSION,
 			),

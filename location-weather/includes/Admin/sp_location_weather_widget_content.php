@@ -7,6 +7,8 @@
 
 namespace ShapedPlugin\Weather\Admin;
 
+use ShapedPlugin\Weather\Frontend\Manage_API;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -42,69 +44,69 @@ class sp_location_weather_widget_content extends \WP_Widget {
 		$before_title  = isset( $args['before_title'] ) ? $args['before_title'] : '';
 		$after_title   = isset( $args['after_title'] ) ? $args['after_title'] : '';
 
-		$title                    = apply_filters( 'widget_title', $instance['title'] );
-		$weather_id               = esc_attr( uniqid() );
-		$location_weather_city    = esc_html( $instance['location_weather_city'] );
-		$location_weather_country = esc_html( $instance['location_weather_country'] );
+		$title   = apply_filters( 'widget_title', $instance['title'] ?? '' );
+		$city    = trim( (string) ( $instance['location_weather_city'] ?? '' ) );
+		$country = trim( (string) ( $instance['location_weather_country'] ?? '' ) );
 
 		echo wp_kses_post( $before_widget );
-
-		$output = '';
-
-		$splw_option = get_option( 'location_weather_settings', true );
-		$weather_api = ( ! empty( $splw_option['open-api-key'] ) ? $splw_option['open-api-key'] : '5c7cb751efca8dcb1429d59d96cd9bc9' );
-
-		$output = '';
 		if ( $title ) {
 			echo wp_kses_post( $before_title . $title . $after_title );
 		}
-		$output .= '<div class="sp-location-weather-widget">';
-		$output .= '<div id="location-weather-widget-' . $weather_id . '" class="sp-hide">
-			<div class="sp-location-weather-image"><img class="weather-image" src="" alt="Weather Icon"/></div>
-			<span class="weather-type"></span>
-			<span class="weather-temp"></span>
-			<span class="weather-date"></span>
-			<span class="weather-region"></span>
-		</div>';
-		$output .= '</div><!--/#widget-->';
 
-		wp_enqueue_style( 'splw-old-styles' );
-		wp_enqueue_script( 'splw-old-script' );
-		$output .= "<script>
-		/*
-		 * Location weather
-		 */
-		jQuery(document).ready(function() {
-			loadWeatherWidget$weather_id('$location_weather_city','$location_weather_country'); //@params location, woeid
-		});
-
-		function loadWeatherWidget$weather_id(location, woeid) {
-			if (woeid != '' ) {
-				var country = ',' + woeid;
-			} else{
-				var country = '';
-			}
-			jQuery('#location-weather-widget-$weather_id .weather-temp').locationWeather({
-				key: '$weather_api',
-				city: location+''+country,
-				units: 'c',
-				iconTarget: '#location-weather-widget-$weather_id .weather-image',
-				descriptionTarget: '#location-weather-widget-$weather_id .weather-type',
-				placeTarget: '#location-weather-widget-$weather_id .weather-region',
-				weatherDate: '#location-weather-widget-$weather_id .weather-date',
-				success: function(data) {
-					// show weather
-					jQuery('#location-weather-widget-$weather_id').show();
-				},
-				error: function(data) {
-					jQuery('#location-weather-widget-$weather_id').remove();
-				}
-			});
-		}</script>";
-
-		echo $output; // phpcs:ignore -- Output is safe and escaped above.
+		// The weather is fetched on the server, so the API key never reaches the page source.
+		$weather = $this->get_weather( $city, $country );
+		if ( is_object( $weather ) ) {
+			wp_enqueue_style( 'splw-old-styles' );
+			$icon = ! empty( $weather->weather->icon ) ? 'https://openweathermap.org/img/w/' . rawurlencode( $weather->weather->icon ) . '.png' : '';
+			?>
+			<div class="sp-location-weather-widget">
+				<div id="<?php echo esc_attr( wp_unique_id( 'location-weather-widget-' ) ); ?>">
+					<?php if ( $icon ) : ?>
+					<div class="sp-location-weather-image"><img class="weather-image" src="<?php echo esc_url( $icon ); ?>" alt="<?php esc_attr_e( 'Weather Icon', 'location-weather' ); ?>"/></div>
+					<?php endif; ?>
+					<span class="weather-type"><?php echo esc_html( $weather->weather->description ); ?></span>
+					<span class="weather-temp"><?php echo esc_html( round( (float) $weather->temperature->now->value ) . '°C' ); ?></span>
+					<span class="weather-date"><?php echo esc_html( $weather->last_update instanceof \DateTimeInterface ? wp_date( 'j M, Y', $weather->last_update->getTimestamp() ) : '' ); ?></span>
+					<span class="weather-region"><?php echo esc_html( trim( $weather->city->name . ', ' . $weather->city->country, ', ' ) ); ?></span>
+				</div>
+			</div><!--/#widget-->
+			<?php
+		} elseif ( is_string( $weather ) && current_user_can( 'manage_options' ) ) {
+			// Only site administrators see why the widget is empty; visitors see nothing, as before.
+			echo '<div class="sp-location-weather-widget"><p>' . esc_html( $weather ) . '</p></div>';
+		}
 
 		echo wp_kses_post( $after_widget );
+	}
+
+	/**
+	 * Fetch the current weather for the widget's location on the server.
+	 *
+	 * @param string $city    City name.
+	 * @param string $country Country code or name.
+	 * @return object|string CurrentWeather object, or an error message for administrators.
+	 */
+	private function get_weather( $city, $country ) {
+		if ( '' === $city ) {
+			return __( 'Location Weather: please enter a city for this widget.', 'location-weather' );
+		}
+
+		$settings = get_option( 'location_weather_settings', array() );
+		$api_key  = is_array( $settings ) && ! empty( $settings['open-api-key'] ) ? $settings['open-api-key'] : '';
+		if ( '' === $api_key ) {
+			return __( 'Location Weather: please add your OpenWeather API key in the plugin settings.', 'location-weather' );
+		}
+
+		$query = '' !== $country ? $city . ',' . $country : $city;
+		// Cached per location in the same transients as the shortcodes, so the cache purge clears it too.
+		$weather = Manage_API::get_weather( $query, 'metric', 'en', $api_key, '_old_widget_' . md5( strtolower( $query ) ) );
+		if ( is_object( $weather ) && is_object( $weather->city ) ) {
+			return $weather;
+		}
+
+		return is_array( $weather ) && ! empty( $weather['message'] )
+			? wp_strip_all_tags( $weather['message'] )
+			: __( 'Location Weather: the weather could not be loaded.', 'location-weather' );
 	}
 
 	/**
@@ -116,9 +118,9 @@ class sp_location_weather_widget_content extends \WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance                             = $old_instance;
-		$instance['title']                    = wp_strip_all_tags( $new_instance['title'] );
-		$instance['location_weather_city']    = wp_strip_all_tags( $new_instance['location_weather_city'] );
-		$instance['location_weather_country'] = wp_strip_all_tags( $new_instance['location_weather_country'] );
+		$instance['title']                    = sanitize_text_field( $new_instance['title'] ?? '' );
+		$instance['location_weather_city']    = sanitize_text_field( $new_instance['location_weather_city'] ?? '' );
+		$instance['location_weather_country'] = sanitize_text_field( $new_instance['location_weather_country'] ?? '' );
 
 		return $instance;
 	}

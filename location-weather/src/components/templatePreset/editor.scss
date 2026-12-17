@@ -9,15 +9,21 @@
     border-radius: 50%;
   }
 
-  .swiper-button-prev::after,
-  .swiper-button-next::after {
-    color: white !important;
-    font-size: 10px !important;
-    font-weight: 700 !important;
-  }
-
   .swiper-pagination-bullet-active {
     background-color: #f26c0d !important;
+  }
+}
+
+// Swiper 12 draws the arrow as an inline SVG. Older Swiper stylesheets that
+// other plugins load in the editor add a font arrow via ::after, which shows a
+// second chevron (»). Hide it so only the SVG arrow remains.
+.spl-weather-layout-preset-slider-component {
+
+  .swiper-button-prev::before,
+  .swiper-button-prev::after,
+  .swiper-button-next::before,
+  .swiper-button-next::after {
+    display: none !important;
   }
 }
 

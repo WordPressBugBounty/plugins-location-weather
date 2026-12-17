@@ -1,5 +1,6 @@
 import * as ReactDOM from '@wordpress/element';
 import Render from './render';
+import initPluginInstaller from './functions/pluginInstaller';
 import './style.scss';
 
 window.addEventListener( 'DOMContentLoaded', () => {
@@ -7,6 +8,11 @@ window.addEventListener( 'DOMContentLoaded', () => {
 		'spl-weather-pro-block-admin-page'
 	);
 	if ( ! rootElement ) return;
+
+	// "Our Plugins" cards are printed by PHP, outside of the React root.
+	initPluginInstaller(
+		rootElement.querySelector( '.splw-recommended-plugins-wrapper' )
+	);
 
 	// Try to find existing wrapper
 	let reactWrapper = document.querySelector(

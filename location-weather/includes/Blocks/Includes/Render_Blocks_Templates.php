@@ -186,7 +186,7 @@ class Render_Blocks_Templates {
 				'<div id="%s" class="%s">%s</div>',
 				esc_attr( $unique_id ),
 				esc_attr( 'spl-weather-' . $block_name . '-card sp-location-weather-block-wrapper spl-weather-api-error align' . $align ),
-				$error_message
+				wp_kses_post( $error_message ) // Some messages come from the weather API's response.
 			);
 			return $api_error_message;
 		}

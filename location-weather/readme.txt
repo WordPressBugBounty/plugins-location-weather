@@ -4,7 +4,7 @@ Tags: weather, weather forecast, weather widget, air quality, weather block
 Requires at least: 5.9.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 3.1.4
+Stable tag: 3.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Trusted by **20,000+ happy users** and **178+ ⭐⭐⭐⭐⭐ Reviews & 4.9/5** 
 
 https://www.youtube.com/watch?v=vLdIHhP4v-I&list=PLoUb-7uG-5jP_5pNrdBCKxgPrCp_rS89G
 
-🧩 [__Weather Blocks__](https://locationweather.io/blocks/) | 🎨 [__Ready Patterns__](https://locationweather.io/patterns/) | 📖 [__Documentation__](https://locationweather.io/docs/) | 🛟 [__Support__](https://shapedplugin.com/create-new-ticket/) | 🛣️ [__Roadmap__](https://community.shapedplugin.com/roadmap/location-weather/) | 🏆 [__Upgrade to Pro!__](https://locationweather.io/pricing/?ref=1)
+🧩 [__Weather Blocks__](https://locationweather.io/blocks/) | 🎨 [__Ready Patterns__](https://locationweather.io/patterns/) | 📖 [__Documentation__](https://locationweather.io/docs/) | 🛟 [__Support__](https://wordpress.org/support/plugin/location-weather/) | 🛣️ [__Roadmap__](https://community.shapedplugin.com/roadmap/location-weather/) | 🏆 [__Upgrade to Pro!__](https://locationweather.io/pricing/?ref=1)
 
 ## Add a Weather Forecast in 3 Simple Steps ## 
 
@@ -245,32 +245,20 @@ Although Location Weather is beginner-friendly with a minimal learning curve, it
 
 ### 🔥 Explore More Solutions from [ShapedPlugin](https://shapedplugin.com/)
 
-Discover our powerful WordPress and WooCommerce plugins designed to save time, boost performance, and enhance your website experience:
+Discover our other WordPress and WooCommerce plugins: [Real Testimonials](https://wordpress.org/plugins/testimonial-free/), [WP Carousel](https://wordpress.org/plugins/wp-carousel-free/), [Smart Post](https://wordpress.org/plugins/post-carousel/), [Smart Tabs](https://wordpress.org/plugins/wp-expand-tabs-free/), [Easy Accordion](https://wordpress.org/plugins/easy-accordion-free/), [Smart Team](https://wordpress.org/plugins/team-free/), [Logo Carousel](https://wordpress.org/plugins/logo-carousel-free/), [Reno Product Gallery](https://wordpress.org/plugins/gallery-slider-for-woocommerce/), [Smart Swatches](https://wordpress.org/plugins/smart-swatches/), [Product Slider (Smart Store)](https://wordpress.org/plugins/woo-product-slider/), [Reno Product Category](https://wordpress.org/plugins/woo-category-slider-grid/).
 
-[**Real Testimonials**](https://wordpress.org/plugins/testimonial-free/) – Showcase authentic customer reviews with stylish layouts to build trust, boost credibility, and increase conversions effortlessly on your website.
+== External services ==
 
-[**WP Carousel**](https://wordpress.org/plugins/wp-carousel-free/) – Create responsive carousels for posts, images, and content with smooth navigation to engage visitors and beautifully highlight your key content.
+Used only when the related feature is used:
 
-[**Smart Post**](https://wordpress.org/plugins/post-carousel/) – Smart Post is a next-generation Post Grid and Gutenberg Page Builder Blocks plugin designed to help you build stunning blogs, magazines, news portals, and content-driven websites with ease.
-
-[**Smart Tabs**](https://wordpress.org/plugins/wp-expand-tabs-free/) – Organize content into clean, responsive tabs to improve user experience, reduce clutter, and present information in a structured, engaging way.
-
-[**Easy Accordion**](https://wordpress.org/plugins/easy-accordion-free/) – Add responsive, SEO-friendly accordion sections to organize content efficiently, improve readability, and create a clean, interactive browsing experience.
-
-[**Smart Team**](https://wordpress.org/plugins/team-free/) – Showcase your team members with stylish, customizable layouts to build trust, highlight expertise, and present your organization professionally.
-
-[**Logo Carousel**](https://wordpress.org/plugins/logo-carousel-free/) – Display client, partner, or brand logos in responsive carousels to build credibility, strengthen brand identity, and showcase partnerships effectively.
-
-[**Reno Product Gallery**](https://wordpress.org/plugins/gallery-slider-for-woocommerce/) – Create beautiful, responsive product galleries for WooCommerce to showcase images attractively, improve user experience, and increase product engagement.
-
-[**Smart Swatches**](https://wordpress.org/plugins/smart-swatches/) – Replace default WooCommerce variation dropdowns with color, image, and label swatches to improve product selection and enhance the shopping experience.
-
-[**Product Slider (Smart Store)**](https://wordpress.org/plugins/woo-product-slider/) – Build modern, conversion-focused WooCommerce store layouts with advanced features to improve product visibility, user experience, and sales performance.
-
-[**Reno Product Category**](https://wordpress.org/plugins/woo-category-slider-grid/) – Display WooCommerce product categories in stylish grids or sliders to improve navigation, highlight collections, and enhance store browsing experience.
-
-
-
+* **OpenWeather** ([Terms](https://openweathermap.org/terms), [Privacy](https://openweathermap.org/privacy-policy)), **WeatherAPI.com** ([Terms](https://www.weatherapi.com/terms.aspx), [Privacy](https://www.weatherapi.com/privacy.aspx)): weather data; sends location, units, language, API key.
+* **Google Fonts** ([Terms](https://developers.google.com/terms), [Privacy](https://policies.google.com/privacy)): block fonts; visitor IP.
+* **Windy** ([Terms](https://www.windy.com/terms-of-use), [Privacy](https://www.windy.com/privacy-policy)): Windy Map block.
+* **jsDelivr** ([Terms](https://www.jsdelivr.com/terms/terms-of-use), [Privacy](https://www.jsdelivr.com/terms/privacy-policy)): admin code editor.
+* **Crisp** ([Terms](https://crisp.chat/en/terms/), [Privacy](https://crisp.chat/en/privacy/)): support chat, on click.
+* **ShapedPlugin** ([Terms](https://shapedplugin.com/terms-and-license/), [Privacy](https://shapedplugin.com/privacy-policy/)): opt-in weekly usage data (admin email, site URL, versions, theme, plugins); pattern library.
+* **WordPress.org** ([Privacy](https://wordpress.org/about/privacy/)): changelog, recommended plugins.
+* **YouTube** ([Terms](https://www.youtube.com/t/terms), [Privacy](https://policies.google.com/privacy)): tutorial videos.
 
 == Installation ==
 
@@ -384,6 +372,19 @@ Both work great. **OpenWeatherMap** provides global coverage and detailed data, 
 
 
 == Changelog ==
+
+= Version 3.1.5 - Dec 17, 2026 =
+* Fixed: A fatal error on single posts and pages when WPGraphQL is active, caused by the block font lookup.
+* Fixed: Weather titles in the Classic Shortcode block now show plain text instead of HTML entities.
+* Fixed: Editors can load the block color picker's theme and custom colors.
+* Fixed: Carousel layouts keep their scroll snapping and direction in browsers without native CSS nesting support.
+* Fixed: The plugin security has been improved.
+* Improved: The dashboard installs and activates "Our Plugins" in place, with progress and result messages, instead of leaving the page.
+* Improved: Free users' Support links now open the WordPress.org support forum, where you can get help with the free version.
+* Improved: The legacy Location Weather widget now loads the weather on the server and uses your own OpenWeather API key.
+* Improved: Block editor weather previews are cached, so editing uses fewer API calls.
+* Improved: The live support chat loads only when you click "Chat with us".
+* Updated: Swiper library to 12.2.0.
 
 = Version 3.1.4 - Dec 14, 2026 =
 * Fixed: A missing authorization check in the block CSS save endpoint. Users can now only save or delete block CSS for posts they are allowed to edit, and site-wide widget and template CSS needs the theme options capability.

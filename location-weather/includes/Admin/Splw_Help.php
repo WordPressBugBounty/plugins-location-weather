@@ -424,7 +424,7 @@ class Splw_Help {
 									<h4><i class="splw-icon-support"></i> Technical Support</h4>
 								</div>
 								<span class='splw-normal-paragraph'>For personalized assistance, reach out to our skilled support team for prompt help.</span>
-								<a target="_blank" class='splw-small-btn' href="https://shapedplugin.com/create-new-ticket/">Ask Now</a>
+								<a target="_blank" class='splw-small-btn' href="https://wordpress.org/support/plugin/location-weather/">Ask Now</a>
 							</div>
 							<div class="splw-start-page-sidebar-info-box">
 								<div class="splw-info-box-title">

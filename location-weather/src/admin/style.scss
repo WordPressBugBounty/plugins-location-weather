@@ -740,3 +740,31 @@ $max-width: 1400px;
 .sp-flex-col {
     flex-direction: column;
 }
+// Live chat launcher (Crisp loads only after a click).
+.splw-support-chat-button {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9999;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 24px;
+    background-color: #f26c0d;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    &:hover,
+    &:focus {
+        background-color: #d95e08;
+        color: #fff;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #1e1e1e;
+        outline-offset: 2px;
+    }
+}

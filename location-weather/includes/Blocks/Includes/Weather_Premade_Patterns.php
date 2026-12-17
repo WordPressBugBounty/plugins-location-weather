@@ -81,9 +81,43 @@ class Weather_Premade_Patterns {
 		$action       = isset( $params['action'] ) ? $this->sanitize_params( $params['action'] ) : '';
 		$request_type = isset( $params['type'] ) ? $this->sanitize_params( $params['type'] ) : '';
 		$wishlist     = get_option( 'location_weather_premade_wishlist', array() );
+		$wishlist     = is_array( $wishlist ) ? array_values( array_filter( $wishlist, 'is_string' ) ) : array();
+
+		// Pattern IDs are post IDs on the pattern library site. Anything else is rejected, so the
+		// option only ever holds a bounded list of short numeric strings.
+		if ( '' !== $id && 'fetchData' !== $request_type && ( ! is_scalar( $id ) || ! preg_match( '/^[1-9][0-9]{0,19}$/', (string) $id ) ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success'     => false,
+					'message'     => __( 'Invalid pattern ID.', 'location-weather' ),
+					'wishListArr' => $wishlist,
+				),
+				400
+			);
+		}
+		$id = (string) $id;
+
+		/**
+		 * Filters the maximum number of patterns the premade wishlist can hold.
+		 *
+		 * @since 3.1.5
+		 *
+		 * @param int $max_items Maximum number of wishlist items. Default 200.
+		 */
+		$max_items = (int) apply_filters( 'splw_premade_wishlist_max_items', 200 );
 
 		// Process add/remove only when ID is provided and not a fetch request.
-		if ( $id && 'fetchData' !== $request_type ) {
+		if ( '' !== $id && 'fetchData' !== $request_type ) {
+			if ( 'remove' !== $action && ! in_array( $id, $wishlist, true ) && count( $wishlist ) >= $max_items ) {
+				return new \WP_REST_Response(
+					array(
+						'success'     => false,
+						'message'     => __( 'Your wishlist is full. Remove a pattern to add another.', 'location-weather' ),
+						'wishListArr' => $wishlist,
+					),
+					400
+				);
+			}
 			if ( 'remove' === $action ) {
 				$index = array_search( $id, $wishlist, true );
 				if ( false !== $index ) {
@@ -97,7 +131,7 @@ class Weather_Premade_Patterns {
 				$message = __( 'Item added to wishlist.', 'location-weather' );
 			}
 
-			update_option( 'location_weather_premade_wishlist', array_values( $wishlist ) );
+			update_option( 'location_weather_premade_wishlist', array_values( $wishlist ), false );
 		} else {
 			$message = __( 'Wishlist fetched successfully.', 'location-weather' );
 		}
@@ -106,7 +140,7 @@ class Weather_Premade_Patterns {
 			array(
 				'success'     => true,
 				'message'     => $message,
-				'wishListArr' => $wishlist, // No need for wp_json_encode(), REST API does this automatically.
+				'wishListArr' => array_values( $wishlist ), // No need for wp_json_encode(), REST API does this automatically.
 			)
 		);
 	}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { decodeEntities } from '@wordpress/html-entities';
 import { toast } from 'react-hot-toast';
 import { CodeEditor, InputControl, SelectField } from '../../../components';
 import { KeyIcon } from '../../icons';
@@ -508,7 +509,7 @@ export const AdvancedControls = ( { settingsOptions, setSettingsOptions } ) => {
 					</span>
 					<span className="splw-help-text contribute-text">
 						{ __(
-							'We collect non-sensitive data to fix bugs faster, make smarter decisions, and build features that truly matter to you. See ',
+							'Share diagnostic data, including your site URL and admin email address, to help us fix bugs faster, make smarter decisions, and build features that truly matter to you. See ',
 							'location-weather'
 						) }
 						<span className="splw-settings-modal-btn" onClick={ openModal }>
@@ -658,7 +659,7 @@ export const Tools = ( { setPageAndHash } ) => {
 			.then( ( data ) => {
 				if ( data.success && Array.isArray( data.data ) ) {
 					const list = data.data.map( ( post ) => ( {
-						label: post.title || `#${ post.id }`,
+						label: decodeEntities( post.title ) || `#${ post.id }`,
 						value: post.id,
 					} ) );
 					setWeatherList( list );

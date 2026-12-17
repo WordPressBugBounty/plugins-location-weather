@@ -16,8 +16,9 @@
 		"build:blocks": "wp-scripts build src/index.js --output-path=includes/Blocks/build",
 		"start:admin": "wp-scripts start src/admin/index.js --output-path=includes/Admin/AdminDashboard/build",
 		"build:admin": "wp-scripts build src/admin/index.js --output-path=includes/Admin/AdminDashboard/build",
-		"postbuild:blocks": "find includes/Blocks/build -name '*-rtl.css' -type f -delete",
-		"postbuild:admin": "find includes/Admin/AdminDashboard/build -name '*-rtl.css' -type f -delete",
+		"postbuild:blocks": "find includes/Blocks/build -name '*-rtl.css' -type f -delete && node scripts/flatten-css.js includes/Blocks/build/index.css",
+		"postbuild:admin": "find includes/Admin/AdminDashboard/build -name '*-rtl.css' -type f -delete && node scripts/flatten-css.js includes/Admin/AdminDashboard/build/index.css",
+		"vendor:swiper": "node scripts/vendor-swiper.js",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"build:zip": "wp-scripts plugin-zip",
 		"package": "rm -f ../location-weather.zip && rm -rf dist && mkdir -p dist/location-weather && rsync -av --exclude=node_modules --exclude=.git --exclude=.distignore --exclude=gulpfile.js --exclude=.* --exclude=README.md --exclude=CLAUDE.md --exclude=CHANGELOG.md --exclude=CODE_REVIEW_REPORT_*.md --exclude=dist . dist/location-weather && cd dist && zip -r ../../location-weather.zip location-weather && cd .. && rm -rf dist",
@@ -30,6 +31,8 @@
 		"ajv-keywords": "^3.5.2",
 		"eslint": "^9.37.0",
 		"eslint-config-wordpress": "^2.0.0",
+		"postcss": "^8.5.35",
+		"postcss-nesting": "^14.0.3",
 		"webpack-cli": "^6.0.1"
 	},
 	"dependencies": {
@@ -52,7 +55,7 @@
 		"@wordpress/dom-ready": "^4.30.0",
 		"@wordpress/element": "^6.32.0",
 		"@wordpress/icons": "^10.32.0",
-		"axios": "^1.8.4",
+		"axios": "^1.22.0",
 		"classnames": "^2.5.1",
 		"hex-to-css-filter": "^6.0.0",
 		"react-chartjs-2": "^5.3.0",
@@ -60,7 +63,7 @@
 		"react-icons": "^5.5.0",
 		"react-select": "^5.8.0",
 		"react-toggle": "^4.1.3",
-		"swiper": "^12.0.2",
+		"swiper": "^12.2.0",
 		"tinycolor2": "^1.6.0"
 	}
 }

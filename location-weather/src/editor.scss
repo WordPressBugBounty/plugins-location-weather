@@ -458,3 +458,22 @@ div:has(>.sp-location-weather-tabs-panel)~div:has(>.block-editor-block-inspector
     text-decoration: underline;
   }
 }
+
+// Classic Shortcode block. The iframed editor canvas has no WordPress admin form styles.
+.splwp-gutenberg-shortcode {
+  line-height: 24px;
+
+  select.splwp-shortcode-selector {
+    width: 250px;
+    max-width: 100%;
+    min-height: 32px;
+    padding: 5px 24px 5px 8px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    background-color: #fff;
+    color: #1e1e1e;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}

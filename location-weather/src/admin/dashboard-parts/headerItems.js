@@ -44,7 +44,7 @@ const GetHelpItems = [
 	{
 		title: __( 'Technical Support', 'location-weather' ),
 		Icon: TechSupport,
-		link: 'https://shapedplugin.com/create-new-ticket/',
+		link: 'https://wordpress.org/support/plugin/location-weather/',
 	},
 	{
 		title: __( 'Setup Wizard', 'location-weather' ),

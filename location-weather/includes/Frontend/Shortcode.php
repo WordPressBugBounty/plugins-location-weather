@@ -308,7 +308,9 @@ class Shortcode {
 	 * @return void
 	 */
 	public function render_shortcode( $attribute, $content = '' ) {
-		if ( empty( $attribute['id'] ) || 'location_weather' !== get_post_type( $attribute['id'] ) || ( get_post_status( $attribute['id'] ) === 'trash' ) ) {
+		// Only render templates the visitor could see: published and not password protected,
+		// or any status for users who can edit the template (previews).
+		if ( empty( $attribute['id'] ) || ! location_weather_can_view_template( $attribute['id'] ) ) {
 			return;
 		}
 		$shortcode_id = esc_attr( intval( $attribute['id'] ) );

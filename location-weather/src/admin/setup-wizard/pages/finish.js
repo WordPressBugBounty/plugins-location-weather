@@ -98,7 +98,7 @@ const FinishPage = ( { websiteType } ) => {
 			<div className="spl-weather-checkbox-component-wrapper">
 				<p className="splw-setup-page-desc">
 					{ __(
-						'Help us improve Location Weather and get useful tips by sharing non-sensitive diagnostic data. See ',
+						'Help us improve Location Weather and get useful tips by sharing diagnostic data, including your site URL and admin email address. See ',
 						'location-weather'
 					) }
 					<span

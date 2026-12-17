@@ -39,6 +39,7 @@ class Updater {
 		'2.0.17' => 'updates/update-2.0.17.php',
 		'2.0.18' => 'updates/update-2.0.18.php',
 		'2.1.1'  => 'updates/update-2.1.1.php',
+		'3.1.5'  => 'updates/update-3.1.5.php',
 	);
 
 	/**

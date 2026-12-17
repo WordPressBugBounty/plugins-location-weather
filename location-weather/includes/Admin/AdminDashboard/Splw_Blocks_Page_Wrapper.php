@@ -55,6 +55,7 @@ class Splw_Blocks_Page_Wrapper {
 		add_action( 'wp_ajax_splw_update_setting_options', array( $this, 'splw_update_setting_options' ) );
 		add_action( 'wp_ajax_lwp_clean_weather_transients', array( $this, 'lwp_clean_weather_transients' ) );
 		add_action( 'wp_ajax_splw_dismiss_green_notice', array( $this, 'splw_dismiss_green_notice' ) );
+		add_action( 'wp_ajax_splw_setup_plugin', array( $this, 'splw_setup_plugin' ) );
 	}
 
 	/**
@@ -182,10 +183,22 @@ class Splw_Blocks_Page_Wrapper {
 	}
 
 	/**
+	 * Whether the current request is for the plugin dashboard page.
+	 *
+	 * @return bool
+	 */
+	private function is_dashboard_page() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the current admin page.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+		return 'splw_admin_dashboard' === $page;
+	}
+
+	/**
 	 * Enqueue admin scripts and styles.
 	 */
 	public function enqueue_admin_assets() {
-		if ( ! isset( $_GET['page'] ) || 'splw_admin_dashboard' !== $_GET['page'] ) {
+		if ( ! $this->is_dashboard_page() ) {
 			return;
 		}
 		// Enqueue the default ThickBox js and css.
@@ -234,7 +247,7 @@ class Splw_Blocks_Page_Wrapper {
 
 		global $wp_filter;
 
-		if (isset($_GET['page']) && in_array(wp_unslash($_GET['page']), ['splw_admin_dashboard'])) { // @codingStandardsIgnoreLine
+		if ( $this->is_dashboard_page() ) {
 
 			if ( isset( $wp_filter['user_admin_notices'] ) ) {
 				unset( $wp_filter['user_admin_notices'] );
@@ -377,29 +390,8 @@ class Splw_Blocks_Page_Wrapper {
 			wp_send_json_error( __( 'Invalid nonce.', 'location-weather' ) );
 		}
 
-		global $wpdb;
-
-		$wp_options = $wpdb->prefix . 'options';
-		if ( is_multisite() ) {
-			$wp_sitemeta = $wpdb->get_blog_prefix( BLOG_ID_CURRENT_SITE ) . 'sitemeta';
-			// Delete OpenWeather transients.
-			$wpdb->query("DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_site_transient_sp_open_weather_%')"); // phpcs:ignore -- intentionally ignored to remove specific transients.
-			$wpdb->query("DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_transient_timeout_sp_open_weather_%')");  // phpcs:ignore -- intentionally ignored to remove specific transients.
-
-			// Delete WeatherApi transients.
-			$wpdb->query("DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_site_transient_sp_weather_api_%')"); // phpcs:ignore -- intentionally ignored to remove specific transients.
-			$wpdb->query("DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_transient_timeout_sp_weather_api_%')");  // phpcs:ignore -- intentionally ignored to remove specific transients.
-			wp_send_json_success();
-		} else {
-			// Delete OpenWeather transients.
-			$wpdb->query("DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_sp_open_weather_%')"); // phpcs:ignore -- intentionally ignored to remove specific transients.
-			$wpdb->query("DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_timeout_sp_open_weather_%')"); // phpcs:ignore -- intentionally ignored to remove specific transients.
-
-			// Delete WeatherApi transients.
-			$wpdb->query("DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_sp_weather_api_%')"); // phpcs:ignore -- intentionally ignored to remove specific transients.
-			$wpdb->query("DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_timeout_sp_weather_api_%')"); // phpcs:ignore -- intentionally ignored to remove specific transients.
-			wp_send_json_success();
-		}
+		location_weather_delete_weather_cache();
+		wp_send_json_success();
 	}
 
 	/**
@@ -551,6 +543,11 @@ class Splw_Blocks_Page_Wrapper {
 				} else {
 					$plugin_file = $plugin_slug . '.php';
 				}
+				// Prefer the real main file of an installed plugin over the guessed one.
+				$installed_file = $this->find_plugin_file( $plugin_slug );
+				if ( $installed_file ) {
+					$plugin_file = basename( $installed_file );
+				}
 				// Skip the plugin if it is not installed.
 				if ( 'location-weather' === $plugin_slug ) {
 					continue;
@@ -579,14 +576,14 @@ class Splw_Blocks_Page_Wrapper {
 											<?php
 										} else {
 											?>
-											<a href="<?php echo esc_url( $this->activate_plugin_link( $plugin_slug, $plugin_file ) ); ?>" class="button button-primary activate-now">
+											<a href="<?php echo esc_url( $this->activate_plugin_link( $plugin_slug, $plugin_file ) ); ?>" class="button button-primary activate-now" data-slug="<?php echo esc_attr( $plugin_slug ); ?>" data-name="<?php echo esc_attr( $plugin['name'] ); ?>">
 												<?php esc_html_e( 'Activate', 'location-weather' ); ?>
 											</a>
 											<?php
 										}
 									} else {
 										?>
-										<a href="<?php echo esc_url( $this->install_plugin_link( $plugin_slug ) ); ?>" class="button install-now">
+										<a href="<?php echo esc_url( $this->install_plugin_link( $plugin_slug ) ); ?>" class="button install-now" data-slug="<?php echo esc_attr( $plugin_slug ); ?>" data-name="<?php echo esc_attr( $plugin['name'] ); ?>">
 											<?php esc_html_e( 'Install Now', 'location-weather' ); ?>
 										</a>
 									<?php } ?>
@@ -704,7 +701,120 @@ class Splw_Blocks_Page_Wrapper {
 	 * @return string
 	 */
 	public function activate_plugin_link( $plugin_slug, $plugin_file ) {
-		return wp_nonce_url( admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard&action=activate&plugin=' . $plugin_slug . '/' . $plugin_file . '#about_us' ), 'activate-plugin_' . $plugin_slug . '/' . $plugin_file );
+		return wp_nonce_url( admin_url( 'edit.php?post_type=location_weather&page=splw_admin_dashboard&action=activate&plugin=' . $plugin_slug . '/' . $plugin_file . '#our_plugins' ), 'activate-plugin_' . $plugin_slug . '/' . $plugin_file );
+	}
+
+	/**
+	 * Find the main file of an installed plugin.
+	 *
+	 * @param string $plugin_slug Plugin slug (its folder name).
+	 * @return string Plugin file relative to the plugins folder, '' when it isn't installed.
+	 */
+	private function find_plugin_file( $plugin_slug ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+		foreach ( array_keys( get_plugins() ) as $plugin_file ) {
+			if ( 0 === strpos( $plugin_file, $plugin_slug . '/' ) ) {
+				return $plugin_file;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Handle AJAX request to install or activate a plugin of the "Our Plugins" page.
+	 *
+	 * Installing doesn't activate: the card offers the Activate button afterwards.
+	 *
+	 * @return void Sends JSON response with the plugin status ('active' or 'inactive') or an error message.
+	 */
+	public function splw_setup_plugin() {
+		// Check user capabilities, current_user_can() is called internally.
+		location_weather_verify_capability();
+
+		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'splw_admin_settings_nonce' ) ) {
+			wp_send_json_error( __( 'Invalid nonce.', 'location-weather' ), 403 );
+		}
+
+		$plugin_slug = isset( $_POST['slug'] ) ? sanitize_key( wp_unslash( $_POST['slug'] ) ) : '';
+		$task        = isset( $_POST['task'] ) ? sanitize_key( wp_unslash( $_POST['task'] ) ) : '';
+		if ( '' === $plugin_slug || ! in_array( $task, array( 'install', 'activate' ), true ) ) {
+			wp_send_json_error( __( 'Invalid request.', 'location-weather' ), 400 );
+		}
+
+		$plugin_file = $this->find_plugin_file( $plugin_slug );
+
+		if ( 'install' === $task && ! $plugin_file ) {
+			if ( ! current_user_can( 'install_plugins' ) ) {
+				wp_send_json_error( __( 'You are not allowed to install plugins on this site.', 'location-weather' ), 403 );
+			}
+			$result = $this->install_plugin( $plugin_slug );
+			if ( is_wp_error( $result ) ) {
+				wp_send_json_error( $result->get_error_message() );
+			}
+			wp_clean_plugins_cache( false );
+			$plugin_file = $this->find_plugin_file( $plugin_slug );
+		}
+
+		if ( ! $plugin_file ) {
+			wp_send_json_error( __( 'The plugin could not be found on this site.', 'location-weather' ) );
+		}
+
+		if ( 'activate' === $task && ! is_plugin_active( $plugin_file ) ) {
+			if ( ! current_user_can( 'activate_plugin', $plugin_file ) ) {
+				wp_send_json_error( __( 'You are not allowed to activate plugins on this site.', 'location-weather' ), 403 );
+			}
+			$result = activate_plugin( $plugin_file );
+			if ( is_wp_error( $result ) ) {
+				wp_send_json_error( $result->get_error_message() );
+			}
+		}
+
+		wp_send_json_success( array( 'status' => is_plugin_active( $plugin_file ) ? 'active' : 'inactive' ) );
+	}
+
+	/**
+	 * Download and unpack a plugin from wordpress.org.
+	 *
+	 * @param string $plugin_slug Plugin slug.
+	 * @return true|\WP_Error
+	 */
+	private function install_plugin( $plugin_slug ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		$api = plugins_api(
+			'plugin_information',
+			array(
+				'slug'   => $plugin_slug,
+				'fields' => array( 'sections' => false ),
+			)
+		);
+		if ( is_wp_error( $api ) ) {
+			return $api;
+		}
+
+		$skin     = new \WP_Ajax_Upgrader_Skin();
+		$upgrader = new \Plugin_Upgrader( $skin );
+		$result   = $upgrader->install( $api->download_link );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( is_wp_error( $skin->result ) ) {
+			return $skin->result;
+		}
+		if ( $skin->get_errors()->has_errors() ) {
+			return new \WP_Error( 'splw_plugin_install', $skin->get_error_messages() );
+		}
+		if ( ! $result ) {
+			// No error but no result either: WordPress needs FTP credentials to write to the plugins folder.
+			return new \WP_Error( 'splw_plugin_filesystem', __( 'WordPress could not write to the plugins folder. Install the plugin from Plugins → Add New instead.', 'location-weather' ) );
+		}
+		return true;
 	}
 
 	/**
@@ -1074,7 +1184,7 @@ class Splw_Blocks_Page_Wrapper {
 							<p>
 							<?php
 							esc_html_e(
-								'Allow us to collect non-sensitive diagnostic data to resolve problems faster and improve performance.',
+								'Allow us to collect diagnostic data to resolve problems faster and improve performance.',
 								'location-weather'
 							);
 							?>
@@ -1086,7 +1196,7 @@ class Splw_Blocks_Page_Wrapper {
 							<?php wp_nonce_field( 'splw_anonymous_data_action', 'splw_anonymous_data_nonce' ); ?>
 								<input type="hidden" name="splw_anonymous_data_action" value="allow" />
 								<button type="submit" class="splw_anonymous_data_connect button">
-								<?php esc_html_e( 'Accept & Close', 'location-weather' ); ?>
+								<?php esc_html_e( 'Accept', 'location-weather' ); ?>
 								</button>
 							</form>
 

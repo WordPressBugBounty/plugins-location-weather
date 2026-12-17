@@ -148,6 +148,12 @@ class Scripts {
 	 * @return void
 	 */
 	public static function lw_db_options_update( $post_id, $get_page_data ) {
+		// The map only helps singular posts and pages, whose content is fixed. Archives, search
+		// and other views would add an option per URL a visitor or crawler opens, so they keep
+		// printing the styles inline instead.
+		if ( ! is_singular() ) {
+			return;
+		}
 		$found_generator_id = $get_page_data['generator_id'];
 		$option_key         = $get_page_data['option_key'];
 		$current_page_id    = $get_page_data['page_id'];
@@ -159,7 +165,7 @@ class Scripts {
 				if ( is_multisite() ) {
 					update_site_option( $option_key, $found_generator_id );
 				} else {
-					update_option( $option_key, $found_generator_id );
+					update_option( $option_key, $found_generator_id, false );
 				}
 			}
 		} elseif ( $current_page_id ) {
@@ -167,7 +173,7 @@ class Scripts {
 			if ( is_multisite() ) {
 				add_site_option( $option_key, array( $post_id ) );
 			} else {
-				add_option( $option_key, array( $post_id ) );
+				add_option( $option_key, array( $post_id ), '', false );
 			}
 		}
 	}

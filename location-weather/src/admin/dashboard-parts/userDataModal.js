@@ -12,23 +12,32 @@ const UserDataInfoModal = ( { closeModal } ) => {
 			<hr />
 			<p className="modal-description">
 				{ __(
-					'We collect only non-sensitive diagnostic data and basic plugin usage information. This may include:',
+					'If you opt in, we collect diagnostic data and basic plugin usage information once a week. This includes:',
 					'location-weather'
 				) }
 			</p>
 			<ul>
 				<li className="modal-description">
-					{ __( 'WordPress & PHP version', 'location-weather' ) }
+					{ __(
+						'WordPress, PHP and Location Weather versions',
+						'location-weather'
+					) }
+				</li>
+				<li className="modal-description">
+					{ __( 'Your site URL and language', 'location-weather' ) }
 				</li>
 				<li className="modal-description">
 					{ __( 'Active theme and plugins', 'location-weather' ) }
 				</li>
 				<li className="modal-description">
-					{ __( 'General system details', 'location-weather' ) }
+					{ __(
+						'Which Location Weather blocks you use',
+						'location-weather'
+					) }
 				</li>
 				<li className="modal-description">
 					{ __(
-						'Email address only for sending helpful updates or optional offers.',
+						'Your admin email address, only for sending helpful updates or optional offers.',
 						'location-weather'
 					) }
 				</li>
@@ -41,15 +50,13 @@ const UserDataInfoModal = ( { closeModal } ) => {
 			</p>
 			<p className="modal-description">
 				{ __( 'We ', 'location-weather' ) }
-				<b>
-					{ __(
-						'do not collect sensitive personal data, ',
-						'location-weather'
-					) }
-				</b>
+				<b>{ __( 'never sell your data, ', 'location-weather' ) }</b>
 				{ __( 'and ', 'location-weather' ) }
 				<b>{ __( 'never send spam ', 'location-weather' ) }</b>
-				{ __( 'promise.', 'location-weather' ) }
+				{ __(
+					'promise. You can turn this off at any time in Settings.',
+					'location-weather'
+				) }
 			</p>
 			<p className="modal-description">
 				<b>{ __( 'Your privacy comes first.', 'location-weather' ) }</b>

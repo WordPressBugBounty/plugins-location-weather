@@ -74,16 +74,12 @@ if ( ! function_exists( 'splwt_export' ) ) {
 		$unique = ( ! empty( $_GET['unique'] ) ) ? sanitize_text_field( wp_unslash( $_GET['unique'] ) ) : '';
 
 		if ( ! wp_verify_nonce( $nonce, 'splwt_backup_nonce' ) ) {
-			die( esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ) );
-		}
-
-		if ( empty( $unique ) ) {
-			die( esc_html__( 'Error: Invalid key.', 'location-weather' ) );
+			wp_die( esc_html__( 'Error: Invalid nonce verification.', 'location-weather' ), '', array( 'response' => 403 ) );
 		}
 
 		// The backup actions only handle the plugin's own settings option, never an arbitrary one.
 		if ( 'location_weather_settings' !== $unique ) {
-			die( esc_html__( 'Error: Invalid key.', 'location-weather' ) );
+			wp_die( esc_html__( 'Error: Invalid key.', 'location-weather' ), '', array( 'response' => 400 ) );
 		}
 
 		// Export.
@@ -95,7 +91,7 @@ if ( ! function_exists( 'splwt_export' ) ) {
 
 		echo wp_json_encode( get_option( $unique ) );
 
-		die();
+		wp_die();
 	}
 	add_action( 'wp_ajax_splwt-export', 'splwt_export' );
 }
@@ -130,6 +126,17 @@ if ( ! function_exists( 'splwt_import_ajax' ) ) {
 		// The backup actions only handle the plugin's own settings option, never an arbitrary one.
 		if ( 'location_weather_settings' !== $unique ) {
 			wp_send_json_error( array( 'error' => esc_html__( 'Error: Invalid key.', 'location-weather' ) ), 403 );
+		}
+
+		// Custom JS is printed on the front end. Like the settings save, only users trusted with
+		// unfiltered HTML may change it through an import; everyone else keeps the stored value.
+		if ( ! current_user_can( 'unfiltered_html' ) ) {
+			$stored = get_option( $unique, array() );
+			if ( is_array( $stored ) && isset( $stored['splw_custom_js'] ) ) {
+				$data['splw_custom_js'] = $stored['splw_custom_js'];
+			} else {
+				unset( $data['splw_custom_js'] );
+			}
 		}
 
 		// Success.
@@ -192,29 +199,8 @@ if ( ! function_exists( 'lwp_clean_open_weather_transients' ) ) {
 			);
 		}
 
-		global $wpdb;
-
-		$wp_options = $wpdb->prefix . 'options';
-		if ( is_multisite() ) {
-			$wp_sitemeta = $wpdb->get_blog_prefix( BLOG_ID_CURRENT_SITE ) . 'sitemeta';
-			// Delete OpenWeather transients.
-			$wpdb->query( "DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_site_transient_sp_open_weather_%')" ); // phpcs:ignore -- intentionally used to remove specific transients.
-			$wpdb->query( "DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_transient_timeout_sp_open_weather_%')" );  // phpcs:ignore -- intentionally used to remove specific transients.
-
-			// Delete WeatherApi transients.
-			$wpdb->query( "DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_site_transient_sp_weather_api_%')" ); // phpcs:ignore -- intentionally used to remove specific transients.
-			$wpdb->query( "DELETE FROM {$wp_sitemeta} WHERE `meta_key` LIKE ('%\_transient_timeout_sp_weather_api_%')" );  // phpcs:ignore -- intentionally used to remove specific transients.
-			wp_send_json_success();
-		} else {
-			// Delete OpenWeather transients.
-			$wpdb->query( "DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_sp_open_weather_%')" ); // phpcs:ignore -- intentionally used to remove specific transients.
-			$wpdb->query( "DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_timeout_sp_open_weather_%')" ); // phpcs:ignore -- intentionally used to remove specific transients.
-
-			// Delete WeatherApi transients.
-			$wpdb->query( "DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_sp_weather_api_%')" ); // phpcs:ignore -- intentionally used to remove specific transients.
-			$wpdb->query( "DELETE FROM {$wp_options} WHERE `option_name` LIKE ('%\_transient_timeout_sp_weather_api_%')" ); // phpcs:ignore -- intentionally used to remove specific transients.
-			wp_send_json_success();
-		}
+		location_weather_delete_weather_cache();
+		wp_send_json_success();
 	}
 
 	add_action( 'wp_ajax_lwp_clean_open_weather_transients', 'lwp_clean_open_weather_transients' );
